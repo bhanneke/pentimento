@@ -55,14 +55,14 @@ async function updateText() {
     }
     row.append(group);
   }
-  $('bytes-caption').textContent = `${Array.from(text).length} characters → ${bytes.length} bytes`;
+  $('bytes-caption').textContent = `${Array.from(text).length} characters become ${bytes.length} numbers (each from 0 to 255)`;
   const body = await compressedLength(bytes);
   const used = HEADER_SIZE + body, share = used / DATA_BYTES;
   $('packet-body').style.flexGrow = String(Math.max(body, 8));
   $('packet-pad').style.flexGrow = String(Math.max(DATA_BYTES - used, 0));
   $('capacity').style.width = `${Math.min(100, share * 100).toFixed(1)}%`;
-  $('packet-caption').textContent = `compressed to ${body} bytes · packet ${used} of ${DATA_BYTES} bytes used (${Math.round(share * 100)} %)`
-    + ' · short texts can grow slightly, long ones shrink a lot';
+  $('packet-caption').textContent = `your note takes ${body} numbers after squeezing · the envelope is ${Math.round(share * 100)} % full`
+    + ' (very short notes can even grow a little; long ones shrink a lot)';
 }
 $('live-text').addEventListener('input', updateText);
 updateText();
@@ -92,36 +92,49 @@ updateText();
   });
 }
 
-// ---- 04 the 8×8 pattern and the even/odd ladder ----
+// ---- 04 a painted scene, one tiny square enlarged ----
 {
-  const k = $('kernel').getContext('2d'), cell = 30;
-  for (let r = 0; r < 8; r++) for (let col = 0; col < 8; col++) {
-    const v = (Math.cos(Math.PI * (2 * col + 1) / 16) - Math.cos(Math.PI * (2 * r + 1) / 16)) / (4 * Math.SQRT2);
-    const a = Math.min(1, Math.abs(v) * 3.2);
-    k.fillStyle = v >= 0 ? `rgba(255, 217, 168, ${a})` : `rgba(143, 176, 255, ${a})`;
-    k.fillRect(col * cell + 1, r * cell + 1, cell - 2, cell - 2);
-  }
-  const ladder = $('ladder'), l = ladder.getContext('2d');
-  whileVisible(ladder, t => {
-    l.clearRect(0, 0, 240, 240);
-    l.font = '13px "Space Grotesk Variable", sans-serif';
-    for (let s = 0; s < 6; s++) {
-      const y = 25 + s * 38;
-      l.strokeStyle = s % 2 ? 'rgba(255, 95, 162, .7)' : 'rgba(143, 176, 255, .7)';
-      l.beginPath(); l.moveTo(30, y); l.lineTo(200, y); l.stroke();
-      l.fillStyle = 'rgba(238, 240, 247, .6)';
-      l.fillText(s % 2 ? '1' : '0', 210, y + 4);
+  const S = 320, scene = $('scene'), sc = scene.getContext('2d');
+  // a small landscape painted in code (no picture file): sky, sun, hills, water
+  const sky = sc.createLinearGradient(0, 0, 0, S * 0.55);
+  sky.addColorStop(0, '#1b2350'); sky.addColorStop(0.7, '#c0607c'); sky.addColorStop(1, '#f2b27a');
+  sc.fillStyle = sky; sc.fillRect(0, 0, S, S * 0.55);
+  sc.fillStyle = '#ffe2a8'; sc.beginPath(); sc.arc(S * 0.66, S * 0.44, S * 0.08, 0, Math.PI * 2); sc.fill();
+  sc.fillStyle = '#2b2440'; sc.beginPath(); sc.moveTo(0, S * 0.55);
+  for (let x = 0; x <= S; x += 8) sc.lineTo(x, S * 0.5 + Math.sin(x / 40) * 10 + Math.sin(x / 13) * 3);
+  sc.lineTo(S, S * 0.6); sc.lineTo(0, S * 0.6); sc.fill();
+  const water = sc.createLinearGradient(0, S * 0.58, 0, S);
+  water.addColorStop(0, '#3b3560'); water.addColorStop(1, '#0d1230');
+  sc.fillStyle = water; sc.fillRect(0, S * 0.58, S, S * 0.42);
+  for (let k = 0; k < 40; k++) { sc.fillStyle = `rgba(255, 220, 160, ${0.15 + Math.random() * 0.3})`; sc.fillRect(S * 0.6 + (Math.random() - 0.5) * 50, S * 0.62 + Math.random() * S * 0.35, 6 + Math.random() * 18, 2); }
+  const base = sc.getImageData(0, 0, S, S);
+  const bx = Math.round(S * 0.6), by = Math.round(S * 0.36), N = 8; // the marked square, near the sun
+  const pattern = (r, c) => (Math.cos(Math.PI * (2 * c + 1) / 16) - Math.cos(Math.PI * (2 * r + 1) / 16)) / (4 * Math.SQRT2);
+  const zc = $('zoom').getContext('2d'), cell = S / N;
+  const drawScene = () => {
+    sc.putImageData(base, 0, 0);
+    sc.strokeStyle = '#eef0f7'; sc.lineWidth = 2; sc.strokeRect(bx - 3, by - 3, N + 6, N + 6);
+    sc.strokeStyle = 'rgba(238, 240, 247, .35)'; sc.lineWidth = 1;
+    sc.beginPath(); sc.moveTo(bx + N + 3, by - 3); sc.lineTo(S, 0); sc.moveTo(bx + N + 3, by + N + 3); sc.lineTo(S, S); sc.stroke();
+  };
+  let shownBit = -1;
+  const drawZoom = (bit, amount) => {
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const i = ((by + r) * S + bx + c) * 4, d = (bit ? 1 : -1) * amount * pattern(r, c) * 15 * 40;
+      const v = k => Math.max(0, Math.min(255, base.data[i + k] + d));
+      zc.fillStyle = `rgb(${v(0)}, ${v(1)}, ${v(2)})`;
+      zc.fillRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4);
     }
-    // a measured value drifts, then snaps to the nearest step of the wanted bit
-    const phase = (t / 2400) % 1, wantOdd = Math.floor(t / 2400) % 2 === 1;
-    const raw = 25 + 2.4 * 38 + Math.sin(t / 700) * 6;
-    const steps = [0, 1, 2, 3, 4, 5].filter(s => (s % 2 === 1) === wantOdd);
-    const target = 25 + steps.reduce((a, b) => (Math.abs(25 + b * 38 - raw) < Math.abs(25 + a * 38 - raw) ? b : a)) * 38;
-    const y = phase < 0.45 ? raw : raw + (target - raw) * Math.min(1, (phase - 0.45) / 0.25);
-    l.fillStyle = '#eef0f7';
-    l.beginPath(); l.arc(115, y, 7, 0, Math.PI * 2); l.fill();
-    l.fillStyle = 'rgba(238, 240, 247, .55)';
-    l.fillText(`bit ${wantOdd ? 1 : 0}`, 30, 236);
+    zc.fillStyle = "rgba(4, 5, 10, .78)"; zc.fillRect(8, S - 44, 210, 34);
+    zc.fillStyle = '#eef0f7'; zc.font = '600 18px "Space Grotesk Variable", sans-serif';
+    zc.fillText(amount < 0.05 ? 'original' : `this square says ${bit}`, 18, S - 21);
+  };
+  drawScene();
+  whileVisible(scene, t => {
+    const cycle = (t / 1800) % 3, bit = Math.floor(t / 5400) % 2;
+    const amount = REDUCED ? 1 : cycle < 1 ? 0 : Math.min(1, cycle - 1); // original, then fade in the pattern
+    const key = `${bit}-${amount.toFixed(2)}`;
+    if (key !== shownBit) { shownBit = key; drawZoom(REDUCED ? 1 : bit, amount); }
   });
 }
 

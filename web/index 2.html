@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pentimento</title><meta name="description" content="Check an image for supported hidden messages, or create an image carrying your own message."><link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+  <header><a class="brand" href="/" aria-label="Pentimento home"><span class="brand-icon">◈</span> PENTIMENTO</a><a href="#agents">For agents <span aria-hidden="true">↗</span></a></header>
+  <main>
+    <div class="intro"><p class="eyebrow">PRIVATE PREVIEW · HIDDEN MESSAGES</p><h1>Look a little closer.</h1><p>Check a picture for a message. Or give your picture something to carry.</p></div>
+    <div class="workspace">
+      <section class="image-panel" aria-labelledby="image-heading">
+        <div class="panel-title"><h2 id="image-heading">Your image</h2><button id="clear-image" class="text-button" type="button" hidden>Clear</button></div>
+        <label class="dropzone" id="dropzone" for="image-input"><input id="image-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp"><span id="empty-preview"><span class="upload-icon" aria-hidden="true">↥</span><strong>Drop a picture here</strong><span>or click to choose a file</span><small>PNG, JPEG, WebP or BMP · up to 15 MiB</small></span><img id="preview" alt="Selected image" hidden></label>
+        <p id="image-info" class="muted">A whole image works best. Cropping can remove the information needed to read it.</p>
+        <p class="privacy">Processed by the server running this app. Direct checks are not saved; agent uploads expire after ten minutes.</p>
+      </section>
+      <section class="action-panel" aria-labelledby="action-heading">
+        <h2 id="action-heading" class="sr-only">Check or create a message</h2>
+        <div class="tabs" role="tablist" aria-label="Choose an action"><button id="check-tab" role="tab" aria-selected="true" aria-controls="check-panel" type="button">Check a picture</button><button id="create-tab" role="tab" aria-selected="false" aria-controls="create-panel" type="button">Create a message</button></div>
+        <div id="check-panel" role="tabpanel" aria-labelledby="check-tab">
+          <h3>Let the picture speak.</h3><p>We’ll try every supported decoder. You don’t need to know which method was used.</p>
+          <label class="check-label"><input id="check-password-toggle" type="checkbox"> I have a password</label>
+          <div id="check-password-wrap" hidden><label for="check-password">Message password</label><input id="check-password" type="password" autocomplete="off" maxlength="1024" placeholder="Used only for this check"></div>
+          <button id="check-button" class="primary" type="button" disabled>Check all formats <span aria-hidden="true">↗</span></button>
+          <p class="hint">A negative result means no supported message was recovered. Other encodings may still be present.</p>
+        </div>
+        <div id="create-panel" role="tabpanel" aria-labelledby="create-tab" hidden>
+          <h3>Keep the story with it.</h3>
+          <label for="message">Your message <span id="byte-count" class="muted">0 bytes</span></label><textarea id="message" rows="5" placeholder="Write the exact message you want the picture to carry."></textarea>
+          <p class="hint">Review and edit your words before saving. The picture will carry exactly the text in this box.</p>
+          <label for="method">Encoding method</label><select id="method"><option value="texture-v1" selected>Subtle texture · survives sharing (recommended)</option><option value="png-lsb-v1">PNG pixel bits · invisible, exact file only</option></select><p id="method-help" class="hint">Survived WhatsApp and Telegram in our tests. Exports a 2048 × 2048 square. Never crop the result: even a few pixels erase the message.</p>
+          <fieldset id="square-wrap" class="square-choice" hidden><legend>Your picture is not square. Subtle texture makes it square:</legend><label class="check-label"><input type="radio" name="square" id="square-pad" value="pad" checked> Add soft borders and keep the whole picture</label><label class="check-label"><input type="radio" name="square" id="square-crop" value="crop"> Crop to a centred square</label></fieldset>
+          <label class="check-label"><input id="encrypt-toggle" type="checkbox"> Protect the message with a password</label><p class="hint" id="public-help">Public by default: anyone with the decoder can recover the message.</p>
+          <div id="encode-password-wrap" hidden><label for="encode-password">Message password</label><input id="encode-password" type="password" autocomplete="new-password" maxlength="1024" placeholder="Needed to recover the message"></div>
+          <label class="check-label"><input id="preserve-metadata" type="checkbox"> Keep camera and date metadata</label><p class="hint">Keeps supported camera and capture-date fields, if present. Location and other metadata are excluded. Your message stays in the image pixels.</p>
+          <button id="encode-button" class="primary" type="button" disabled>Create &amp; verify <span aria-hidden="true">↗</span></button>
+        </div>
+        <div id="status" role="status" aria-live="polite"></div>
+        <div id="result" class="result" hidden></div>
+      </section>
+    </div>
+    <section class="agents" id="agents" aria-labelledby="agents-heading"><div><p class="eyebrow">THE SAME CHECKER, CALLABLE BY SOFTWARE</p><h2 id="agents-heading">Give your agent a reader.</h2><p>Upload a picture through the API. The checker tries all supported methods and returns structured results. Connect MCP for tool discovery and image inspection.</p><p><a href="/openapi.json">OpenAPI schema ↗</a> <a href="/llms.txt">Agent instructions ↗</a></p></div><div class="agent-example"><span class="code-label">ONE REQUEST · NO METHOD HINTS</span><pre id="curl-example"></pre><details><summary>Server access token, if required</summary><label for="api-token">API access token</label><input id="api-token" type="password" autocomplete="off" placeholder="Usually not needed"><p class="hint">Not needed on this private network. Only for other clients, and separate from a message password. Kept only in this page’s memory.</p></details></div></section>
+    <section class="supported"><h2>Supported formats</h2><ul id="supported-methods"><li>Subtle texture</li><li>PNG pixel bits</li><li>Original subtle worlds</li><li>Original light constellation</li></ul></section>
+  </main>
+  <footer><span>Pentimento · experimental v0.2.0</span><span>Recovered messages are displayed as data. Nothing in them is executed.</span></footer>
+  <script src="/assets/app.js" defer></script>
+</body></html>
