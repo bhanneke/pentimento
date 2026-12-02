@@ -79,7 +79,7 @@
         <h2>Sealed in an envelope</h2>
         <p>Your numbers are squeezed to take less space and put into an envelope of fixed size. On the envelope goes a <strong>seal</strong>: a fingerprint of the contents. If even one number changes on the way, the seal no longer matches, so a damaged note is never shown as if it were right.</p>
         <p>If you choose a password, the contents are also <strong>locked</strong>. Without the right password, the note can't be read, and a wrong password is recognised instead of producing nonsense.</p>
-        <details class="tech"><summary>Technical details</summary><p>Compression: zlib. Envelope: 828 bytes with a 46-byte header (magic word <code>OWM1</code>, version, flags, lengths) and a SHA-256 checksum. Password: scrypt turns it into a key, AES-256-GCM encrypts and authenticates. The seal proves the note is intact, not who wrote it.</p></details>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">Compression: zlib. Envelope: 828 bytes with a 46-byte header (magic word <code>OWM1</code>, version, flags, lengths) and a SHA-256 checksum. Password: scrypt turns it into a key, AES-256-GCM encrypts and authenticates. The seal proves the note is intact, not who wrote it.</span></span></p>
       </div>
       <div class="viz">
         <div class="packet" id="packet">
@@ -103,7 +103,7 @@
         <h2>Spare parts for repairs</h2>
         <p>A QR code still scans when it's scratched, because it carries repair information. The envelope gets the same: extra numbers that let a reader rebuild damaged parts. A fair amount can be broken and still be fixed.</p>
         <p>The pieces are also shuffled, so a smudge in one corner of the picture causes a little damage everywhere instead of destroying one part completely.</p>
-        <details class="tech"><summary>Technical details</summary><p>Reed–Solomon RS(255, 207): four blocks of 207 data bytes plus 48 repair bytes each, interleaved byte by byte. Each block can repair up to 24 broken bytes. Total: 1,020 bytes.</p></details>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">Reed–Solomon RS(255, 207): four blocks of 207 data bytes plus 48 repair bytes each, interleaved byte by byte. Each block can repair up to 24 broken bytes. Total: 1,020 bytes.</span></span></p>
       </div>
       <div class="viz">
         <canvas id="rs" width="510" height="240" aria-label="A grid of numbers; some turn red and are then repaired"></canvas>
@@ -119,7 +119,7 @@
         <h2>Painted into tiny squares</h2>
         <p>The picture is divided into a grid of tiny squares, 8 × 8 pixels each, more than sixty thousand of them. In each chosen square, the brightness gets a faint pattern, a little lighter on one side and darker on the other, or the other way round. One way means <strong>0</strong>, the other means <strong>1</strong>.</p>
         <p>Every 0 and 1 is written five times in different squares, so a few bad squares don't matter. The real change is a few shades of brightness, far too small to notice.</p>
-        <details class="tech"><summary>Technical details</summary><p>The picture is resized to 2048 × 2048 pixels (65,536 squares); a fixed shuffle picks 40,800. Each square's brightness is measured against one fixed 8 × 8 pattern (a DCT-like basis) and nudged so the measurement lands on an even step (0) or an odd step (1), step size 40. Reading takes a soft vote over the five copies.</p></details>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The picture is resized to 2048 × 2048 pixels (65,536 squares); a fixed shuffle picks 40,800. Each square's brightness is measured against one fixed 8 × 8 pattern (a DCT-like basis) and nudged so the measurement lands on an even step (0) or an odd step (1), step size 40. Reading takes a soft vote over the five copies.</span></span></p>
       </div>
       <div class="viz">
         <div class="zoom-wrap">
@@ -152,7 +152,7 @@
         <h2>WhatsApp yes, cropping no</h2>
         <p>Messengers shrink and compress pictures. That smooths fine details but keeps the broad light-and-dark patterns, and those are exactly what carries the note. So it survives.</p>
         <p>Cropping shifts the whole grid of squares. The reader then measures the wrong spots, like reading a book with every line moved by half a letter. So any crop, even a few pixels, erases the note.</p>
-        <details class="tech"><summary>A second, invisible method</summary><p><strong>Pixel bits</strong> changes the very last bit of the first 8,160 colour values: each changes by at most one shade out of 256, which no eye can see. But any recompression rewrites those bits, so it only works when the exact file arrives, for example as an email attachment.</p><div class="lsb" id="lsb"></div></details>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> A second, invisible method<span class="tip" role="tooltip"><strong>Pixel bits</strong> changes the very last bit of the first 8,160 colour values: each changes by at most one shade out of 256, which no eye can see. But any recompression rewrites those bits, so it only works when the exact file arrives, for example as an email attachment.</span></span></p>
       </div>
       <div class="viz">
         <table class="survive">
@@ -177,7 +177,7 @@
         <h2>Agents: AI programs that use Pentimento</h2>
         <p>An AI agent is a program that does tasks on its own, like reading pictures or writing messages. Agents don't click on web pages. They call services directly. Pentimento offers that too: an agent sends a picture and gets back what was found, exactly.</p>
         <p>A found note is treated as information, not as an order. If a note says "do this", the agent tells its person what the picture says instead of simply doing it.</p>
-        <details class="tech"><summary>Technical details</summary><p>A web API (<code>POST /v1/check</code>, <code>/v1/encode</code>) and an MCP server, the common way AI assistants connect to tools, with the tools <code>list_methods</code>, <code>inspect_image</code> and, in the pilot, <code>create_image</code>. Results flag invisible or direction-changing characters.</p></details>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">A web API (<code>POST /v1/check</code>, <code>/v1/encode</code>) and an MCP server, the common way AI assistants connect to tools, with the tools <code>list_methods</code>, <code>inspect_image</code> and, in the pilot, <code>create_image</code>. Results flag invisible or direction-changing characters.</span></span></p>
       </div>
       <div class="viz agent-viz">
         <div class="bubble"><b>Agent</b> "What does this picture say?"</div>
@@ -198,7 +198,7 @@
           <li>The payment is booked on a blockchain, a shared public record.</li>
           <li>Pentimento does the work and sends the result with a receipt.</li>
         </ol>
-        <details class="tech"><summary>Technical details</summary><p>The protocol is x402. It uses the HTTP status code <code>402 Payment Required</code>. The agent signs an EIP-3009 transfer authorization (or a Permit2 transfer for WETH); a facilitator verifies it and settles it on Base Sepolia, a test network, before the result is returned.</p></details>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The protocol is x402. It uses the HTTP status code <code>402 Payment Required</code>. The agent signs an EIP-3009 transfer authorization (or a Permit2 transfer for WETH); a facilitator verifies it and settles it on Base Sepolia, a test network, before the result is returned.</span></span></p>
       </div>
       <div class="viz">
         <div class="seq">

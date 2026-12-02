@@ -141,6 +141,7 @@ updateText();
 // ---- 05 one colour value, last bit flipping ----
 {
   const box = $('lsb');
+  if (box) {
   const render = bit => {
     const value = 180 | bit;
     box.replaceChildren();
@@ -161,4 +162,5 @@ updateText();
   };
   let shown = -1;
   whileVisible(box, t => { const bit = Math.floor(t / 1600) % 2; if (bit !== shown) { shown = bit; render(bit); } });
+  }
 }
