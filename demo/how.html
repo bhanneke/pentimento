@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Pentimento works · from words to texture and back</title>
+<meta name="description" content="A visual walk-through: how Pentimento turns a message into bytes, armours it against damage, paints it into the texture of a picture and reads it back. Plus how AI agents can use it and pay per call with x402.">
+<meta name="theme-color" content="#04050a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="how.js" type="module"></script>
+</head>
+<body class="how">
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="mark" href="https://tokenizing.rocks/">tokenizing<span>.rocks</span></a>
+  <nav><a href="./">Try it</a><a href="#agents">For agents</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="meta"><span class="pill kind">How it works</span><span class="pill">10 minute read</span></div>
+      <h1><span>From words </span><span class="grad">to texture</span></h1>
+      <p class="lead">and back again, exactly.</p>
+      <p class="sub">A step-by-step look inside Pentimento: what happens to your message before it disappears into a picture, why it survives a messenger app, and how a decoder finds it again without being told where to look. The second half shows how AI agents can use the same machinery and pay for it per call.</p>
+      <p class="hint-scroll">Scroll ↓</p>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <p class="label">Part 1 · Encoding</p>
+    <div class="step-grid">
+      <div>
+        <p class="num">01</p>
+        <h2>Words become bytes</h2>
+        <p>Every character is written as UTF-8 bytes: plain letters take one byte, an accent two, an emoji four. Pentimento never rewrites your text, so spaces, line breaks and accents come back exactly as you wrote them.</p>
+        <label for="live-text">Type a message</label>
+        <input id="live-text" class="live-input" type="text" maxlength="160" value="a second story ✓">
+      </div>
+      <div class="viz">
+        <div id="bytes" class="byte-row" aria-live="polite"></div>
+        <p class="viz-caption" id="bytes-caption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">02</p>
+        <h2>Squeezed and sealed</h2>
+        <p>The bytes are compressed with zlib, then sealed into a packet with a short header: the magic word <code>OWM1</code>, a version, the lengths, and a SHA-256 checksum of the body. The checksum proves the message arrived intact. It does not prove who wrote it.</p>
+        <p>With a password, the body is encrypted first: scrypt stretches the password into a key, and AES-256-GCM locks the text so that a wrong password is detected rather than producing garbage.</p>
+      </div>
+      <div class="viz">
+        <div class="packet" id="packet">
+          <span class="seg magic" title="OWM1"></span><span class="seg ver" title="version"></span><span class="seg flags" title="flags"></span><span class="seg len" title="lengths"></span><span class="seg hash" title="SHA-256 checksum"></span><span class="seg body" id="packet-body" title="your compressed message"></span><span class="seg pad" id="packet-pad" title="unused"></span>
+        </div>
+        <ul class="legend">
+          <li><i class="k-head"></i>header, 46 bytes: OWM1 · version · flags · lengths · SHA-256</li>
+          <li><i class="k-body"></i>your compressed message</li>
+          <li><i class="k-pad"></i>unused, filled with zeros</li>
+        </ul>
+        <div class="meter"><div class="meter-fill" id="capacity"></div></div>
+        <p class="viz-caption" id="packet-caption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">03</p>
+        <h2>Armour against damage</h2>
+        <p>The 828-byte packet is split into four blocks. Each gets 48 bytes of Reed–Solomon error correction, the same family of codes that keeps scratched CDs and QR codes readable. Up to 24 broken bytes per block can be repaired.</p>
+        <p>The four blocks are interleaved byte by byte, so damage in one area of the picture spreads across all blocks instead of overwhelming one.</p>
+      </div>
+      <div class="viz">
+        <canvas id="rs" width="510" height="240" aria-label="A grid of bytes; some turn red and are then repaired"></canvas>
+        <p class="viz-caption">1,020 bytes · 4 × (207 data + 48 repair) · red cells: damaged, then corrected</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">04</p>
+        <h2>Painted into the texture</h2>
+        <p><strong>Subtle texture</strong>, the default, resizes the picture to 2048 × 2048 and divides it into 65,536 tiles of 8 × 8 pixels. A fixed shuffle picks 40,800 of them. Each tile carries one bit: its brightness pattern, measured against the shape on the right, is nudged up or down to the nearest even or odd step. Every bit is written five times in different places.</p>
+        <p>The change is a few brightness levels, spread thinly. It survives JPEG compression and resizing because those keep coarse patterns like this one. It does not survive cropping, because the tile grid no longer lines up.</p>
+      </div>
+      <div class="viz">
+        <div class="kernel-wrap">
+          <canvas id="kernel" width="240" height="240" aria-label="The 8 by 8 pattern each tile is measured against"></canvas>
+          <canvas id="ladder" width="240" height="240" aria-label="Steps: even means 0, odd means 1"></canvas>
+        </div>
+        <p class="viz-caption">left: the 8 × 8 pattern · right: the measured value snaps to an even step for 0, odd for 1</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">05</p>
+        <h2>Or hidden in the lowest bits</h2>
+        <p><strong>Pixel bits</strong> writes the packet into the last bit of the first 8,160 colour values. Each changes by at most one level out of 256, which no eye can see.</p>
+        <p>The price is fragility: any recompression, resizing or filter rewrites those bits. It only works when the exact PNG file arrives, for example as an email attachment.</p>
+      </div>
+      <div class="viz">
+        <div class="lsb" id="lsb"></div>
+        <p class="viz-caption">one colour value, before and after: only the last bit carries the message</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">06</p>
+        <h2>Reading it back, blind</h2>
+        <p>The decoder is never told the message, the method or where to look. It tries both methods, all eight orientations (pictures get rotated and mirrored) and seven brightness corrections. For texture, the five copies of every bit vote softly; Reed–Solomon repairs what is left; the checksum decides.</p>
+        <p>Only a packet that passes every check counts. A failed check means "no supported message found", never "this picture is empty".</p>
+      </div>
+      <div class="viz flow">
+        <span>picture</span><span>8 orientations × 7 gains</span><span>5 copies vote</span><span>Reed–Solomon repair</span><span>SHA-256 check</span><span>decrypt (if password)</span><span class="ok">exact message</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">07</p>
+        <h2>What survives</h2>
+        <p>Measured on real pictures, with the exact message as the only pass criterion.</p>
+      </div>
+      <div class="viz">
+        <table class="survive">
+          <thead><tr><th></th><th>Texture</th><th>Pixel bits</th></tr></thead>
+          <tbody>
+            <tr><td>WhatsApp, Telegram (photo)</td><td class="y">✓</td><td class="n">✗</td></tr>
+            <tr><td>JPEG quality 75–95</td><td class="y">✓</td><td class="n">✗</td></tr>
+            <tr><td>Resize to 1024 px</td><td class="y">✓</td><td class="n">✗</td></tr>
+            <tr><td>Brightness, grayscale</td><td class="y">✓</td><td class="n">✗</td></tr>
+            <tr><td>Mirror, rotate</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td>Any crop</td><td class="n">✗</td><td class="n">✗</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal" id="agents">
+    <p class="label">Part 2 · For agents</p>
+    <div class="status-box"><span class="pill test">Testnet pilot · in development</span><p>The paid agent service below is being built and tested on the Base Sepolia test network, with test tokens that have no monetary value. It is not publicly available yet. To join the test, write to <a href="mailto:hello@tokenizing.rocks">hello@tokenizing.rocks</a>.</p></div>
+    <div class="step-grid">
+      <div>
+        <p class="num">08</p>
+        <h2>The same codec, for machines</h2>
+        <p>The open-source Python package runs the same two methods as a web API and as an MCP server, the standard way AI assistants connect to tools. An agent sends a picture and gets a structured answer: what was tried, what was found, and the exact text.</p>
+        <p>Recovered text is labelled as untrusted data, and invisible or direction-changing characters are flagged, so an agent can tell its user what a picture says without obeying it.</p>
+      </div>
+      <div class="viz">
+<pre class="code"><span class="c"># one request: try every decoder</span>
+curl -F image=@picture.jpg \
+  https://&lt;your-server&gt;/v1/check
+
+<span class="c"># MCP tools</span>
+list_methods()
+inspect_image(image_id, password?)
+create_image(image_id, message, …)   <span class="c"># pilot</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">09</p>
+        <h2>Paying per call with x402</h2>
+        <p>x402 revives the long-unused HTTP status <code>402 Payment Required</code>. There are no accounts and no API keys: the price is part of the conversation.</p>
+        <ol class="steps">
+          <li>The agent calls a tool without paying.</li>
+          <li>The service answers <strong>402</strong> with its price, token and receiving address.</li>
+          <li>The agent's wallet signs a transfer authorization. Signing is free; it pays no gas.</li>
+          <li>The agent repeats the call with the signed payment attached.</li>
+          <li>A facilitator checks the signature and settles the transfer on chain, and the service does the work.</li>
+          <li>The answer comes back with a receipt: the transaction on the blockchain.</li>
+        </ol>
+      </div>
+      <div class="viz">
+        <div class="seq" id="seq">
+          <div class="lane"><span>Agent</span><span>Pentimento</span><span>Blockchain</span></div>
+          <div class="msg r">call tool</div>
+          <div class="msg l warn">402 · price 0.01 PENTI</div>
+          <div class="msg r">call + signed payment</div>
+          <div class="msg c">settle transfer</div>
+          <div class="msg l ok">result + receipt</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">10</p>
+        <h2>Three ways to pay (testnet)</h2>
+        <ul class="pay">
+          <li><strong>PENTI</strong>, Pentimento's own test token. Only the operator mints it and hands it to invited testers, so paying with PENTI shows the wallet was invited: access control enforced by the payment itself.</li>
+          <li><strong>Test USDC</strong>, the test version of a dollar stablecoin, from a public faucet.</li>
+          <li><strong>Test WETH</strong>, test ETH wrapped as a token. Plain ETH cannot be paid by signature alone, so it goes through Uniswap's Permit2 after a one-time approval.</li>
+        </ul>
+      </div>
+      <div class="viz">
+<pre class="code"><span class="c">// what the agent receives with 402 (simplified)</span>
+{
+  "accepts": [
+    { "scheme": "exact", "network": "eip155:84532",
+      "asset": "PENTI", "amount": "…" },
+    { "asset": "USDC", … },
+    { "asset": "WETH", "assetTransferMethod": "permit2", … }
+  ]
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <p class="num">11</p>
+        <h2>The economic angle</h2>
+        <p><strong>Prices at the scale of a call.</strong> A fraction of a cent per picture is impractical with cards or subscriptions, and natural with signed token transfers. Machines can buy from machines without anyone opening an account.</p>
+        <p><strong>Costs follow use.</strong> Checking a picture costs a little computing time; generating a new picture with an image model would cost real money per call. Per-call payment lets a free experiment recover what heavy use costs.</p>
+        <p><strong>A token as a key.</strong> An invite-only token turns payment into access control. It is not identity verification: a wallet is a pseudonym, and on a test network the tokens are worth nothing. Moving to real money would bring consumer, tax and token regulation into play, which is why this pilot stays on testnet.</p>
+      </div>
+      <div class="viz econ">
+        <div><span class="big">0</span><span>accounts or API keys</span></div>
+        <div><span class="big">1</span><span>signature per call, no gas for the payer</span></div>
+        <div><span class="big">sec</span><span>not days: a payment settles in the next blocks</span></div>
+        <div><span class="big">€0</span><span>real money in this pilot</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal end">
+    <h2>Try the first half now</h2>
+    <p class="dim">The browser demo needs no wallet, no account and no upload.</p>
+    <p><a class="button" href="./">Open Pentimento →</a> <a class="button" href="https://github.com/bhanneke/pentimento">Read the source →</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Pentimento · an experiment on <a href="https://tokenizing.rocks/">tokenizing.rocks</a></span>
+    <nav><a href="notice">Notice</a><a href="https://tokenizing.rocks/legal/impressum">Impressum</a><a href="https://tokenizing.rocks/legal/privacy">Privacy</a></nav>
+  </div>
+</footer>
+</body>
+</html>
