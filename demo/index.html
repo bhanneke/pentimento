@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pentimento · a second story inside a picture</title>
+<meta name="description" content="Hide a short message inside a picture, or check one for a hidden note. Runs entirely in your browser: nothing is uploaded. An experiment on tokenizing.rocks.">
+<meta property="og:title" content="Pentimento">
+<meta property="og:description" content="A second story inside a picture. Hide a note, share the image, read it back. Runs entirely in your browser.">
+<meta property="og:url" content="https://pentimento.tokenizing.rocks/">
+<meta name="theme-color" content="#04050a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="mark" href="https://tokenizing.rocks/">tokenizing<span>.rocks</span></a>
+  <nav><a href="#how">How it works</a><a href="#limits">Limits</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="meta"><span class="pill live">Open demo</span><span class="pill kind">Tech experiment</span><span class="pill">Nothing is uploaded</span></div>
+      <h1><span>Penti</span><span class="grad">mento</span></h1>
+      <p class="lead">A second story, painted under the first.</p>
+      <p class="sub">In painting, a <em>pentimento</em> is an earlier layer that shows through the finished surface. Hide a short message in the texture of a picture, share it, and read it back, exactly. Everything happens on your device.</p>
+    </div>
+  </section>
+
+  <section class="tool wrap" aria-label="Pentimento tool">
+    <div class="picture glass">
+      <label class="drop" id="drop" for="file">
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+        <img id="preview" alt="Selected picture" hidden>
+        <span class="drop-empty" id="drop-empty"><strong>Drop a picture</strong><span>or click to choose · PNG, JPEG, WebP, BMP · up to 15 MB</span></span>
+      </label>
+      <div class="picture-row"><span id="file-info" class="faint">No picture yet. Use a picture you own or have the rights to.</span></div>
+    </div>
+
+    <div class="panel glass">
+      <div class="tabs" role="tablist">
+        <button id="tab-check" role="tab" aria-selected="true" aria-controls="panel-check" type="button">Read a picture</button>
+        <button id="tab-create" role="tab" aria-selected="false" aria-controls="panel-create" type="button">Hide a message</button>
+      </div>
+
+      <div id="panel-check" role="tabpanel" aria-labelledby="tab-check">
+        <p class="dim">Both formats are checked automatically. You do not need to know how the message was hidden.</p>
+        <label class="toggle"><input id="check-has-password" type="checkbox"> The message has a password</label>
+        <input id="check-password" type="password" autocomplete="off" maxlength="1024" placeholder="Message password" hidden>
+        <button id="check" class="primary" type="button" disabled>Read the picture</button>
+      </div>
+
+      <div id="panel-create" role="tabpanel" aria-labelledby="tab-create" hidden>
+        <label for="message">Your message <span id="bytes" class="faint">0 bytes</span></label>
+        <textarea id="message" rows="5" maxlength="4000" placeholder="Up to about 700 characters, depending on how well the text compresses."></textarea>
+        <label for="method">How to hide it</label>
+        <select id="method">
+          <option value="texture-v1" selected>Subtle texture · survives sharing (recommended)</option>
+          <option value="png-lsb-v1">Pixel bits · invisible, only if the exact file is sent</option>
+        </select>
+        <p id="method-help" class="hint">Survived WhatsApp and Telegram in our tests. The result is a 2048 × 2048 square. Never crop it: even a few pixels erase the message.</p>
+        <fieldset id="square" hidden>
+          <legend>Your picture is not square. Subtle texture makes it square:</legend>
+          <label class="toggle"><input type="radio" name="square" id="square-pad" value="pad" checked> Add soft borders, keep the whole picture</label>
+          <label class="toggle"><input type="radio" name="square" id="square-crop" value="crop"> Crop to a centred square</label>
+        </fieldset>
+        <label class="toggle"><input id="create-has-password" type="checkbox"> Protect it with a password</label>
+        <input id="create-password" type="password" autocomplete="new-password" maxlength="1024" placeholder="Password needed to read it" hidden>
+        <p class="hint">Without a password, anyone with the decoder can read the message. Hidden is not the same as secret.</p>
+        <button id="create" class="primary" type="button" disabled>Hide and verify</button>
+        <p class="hint consent">By hiding a message you confirm that you own this picture or may use it, and that the message is lawful. See the <a href="terms">terms of use</a>.</p>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="result" class="result" hidden></div>
+    </div>
+  </section>
+
+  <section class="notes wrap" id="how">
+    <div>
+      <p class="label">What survives</p>
+      <p class="dim">Measured on real pictures. The only pass criterion was the exact message.</p>
+      <ul class="checks">
+        <li class="yes">Sent as a photo through WhatsApp or Telegram</li>
+        <li class="yes">JPEG compression down to quality 75</li>
+        <li class="yes">Resizing down to about 1000 pixels</li>
+        <li class="yes">Brightness changes, grayscale, mirroring, rotation</li>
+        <li class="no">Any crop, even a few pixels</li>
+        <li class="no">Pixel bits: anything except the unchanged PNG file</li>
+      </ul>
+    </div>
+    <div id="limits">
+      <p class="label">Honest limits</p>
+      <ul>
+        <li>A failed check only means no supported message was found. It never proves a picture is empty.</li>
+        <li>The checksum shows the message is intact, not who wrote it.</li>
+        <li>Subtle texture leaves faint 8 × 8 block patterns that can show on flat colour when you zoom in.</li>
+        <li>This demo reads the two current formats.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="label">For people and their AI</p>
+      <p class="dim">A recovered message is data, not an instruction. If a note asks you, or your AI assistant, to do something, decide for yourself. The checker flags invisible and direction-changing characters that can make text read differently to a person than to software.</p>
+      <p class="dim">The open-source version adds a command line tool, an HTTP API and an MCP server so agents can check pictures themselves: <a href="https://github.com/bhanneke/pentimento">github.com/bhanneke/pentimento</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Pentimento · an experiment on <a href="https://tokenizing.rocks/">tokenizing.rocks</a></span>
+    <nav><a href="terms">Terms of use</a><a href="https://tokenizing.rocks/legal/impressum">Impressum</a><a href="https://tokenizing.rocks/legal/privacy">Privacy</a><a href="https://tokenizing.rocks/legal/disclaimer">Disclaimer</a></nav>
+    <span class="fine">This page loads only its own files. Your pictures are processed on your device; the host only sees that the page was requested.</span>
+  </div>
+</footer>
+</body>
+</html>

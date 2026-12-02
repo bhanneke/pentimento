@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Browser-only Pentimento demo; core modules also run in Node for tests."
+}
