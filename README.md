@@ -33,7 +33,7 @@ These results were measured on real pictures. The only pass criterion was the ex
 
 ## Acceptable use
 
-Use only pictures that you created or have permission to use and change, and respect copyright, privacy and people's right to their own image. Do not use Pentimento to hide unlawful content, to deceive or manipulate people or AI systems, to harass anyone, or to evade the rules of other services. You are responsible for the pictures you use, the messages you hide and how you share them. The software is experimental and provided as is, without warranty (see `LICENSE`); it is not a security, encryption or provenance product. The hosted demo's terms are at <https://pentimento.tokenizing.rocks/terms>.
+Use only pictures that you created or have permission to use and change, and respect copyright, privacy and people's right to their own image. Do not use Pentimento to hide unlawful content, to deceive or manipulate people or AI systems, to harass anyone, or to evade the rules of other services. You are responsible for the pictures you use, the messages you hide and how you share them. The software is experimental and provided as is, without warranty (see `LICENSE`); it is not a security, encryption or provenance product.
 
 ## Run locally
 
