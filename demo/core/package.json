@@ -1,0 +1,19 @@
+{
+  "name": "pentimento-core",
+  "version": "0.3.0",
+  "description": "Hide a short message in a picture and check pictures for one; runs in the browser and in Node, nothing is uploaded.",
+  "type": "module",
+  "exports": {
+    ".": "./codec.js",
+    "./envelope": "./envelope.js",
+    "./textcheck": "./textcheck.js"
+  },
+  "files": ["*.js", "README.md", "LICENSE"],
+  "license": "MIT",
+  "author": "Björn Hanneke",
+  "homepage": "https://pentimento.tokenizing.rocks",
+  "repository": {"type": "git", "url": "git+https://github.com/bhanneke/pentimento.git", "directory": "demo/core"},
+  "keywords": ["steganography", "watermark", "agents"],
+  "engines": {"node": ">=20"},
+  "sideEffects": false
+}

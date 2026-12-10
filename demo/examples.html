@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pentimento examples · notes that travelled</title>
+<meta name="description" content="Real examples, one tab per channel: pictures with a hidden Pentimento note sent through WhatsApp, Telegram, Bluesky and X, and read back word for word. Download them and try the reader yourself.">
+<meta name="theme-color" content="#04050a">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="examples.js" type="module"></script>
+</head>
+<body class="how">
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="mark" href="https://tokenizing.rocks/">tokenizing<span>.rocks</span></a>
+  <nav><a href="./">Pentimento</a><a href="how">How it works</a><a href="examples" aria-current="page">Examples</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="meta"><span class="pill kind">Examples</span><span class="pill">Real tests</span></div>
+      <h1><span>Notes that </span><span class="grad">travelled.</span></h1>
+      <p class="sub">We sent pictures with a hidden note through real apps, saved what arrived, and read it back. These are the results, and the files themselves: download one and read its note in your own browser.</p>
+      <p class="hint-scroll">Scroll ↓</p>
+    </div>
+  </section>
+
+  <section class="step wrap reveal" id="channels">
+    <p class="label">Pick a channel</p>
+    <div class="tabs channel-tabs" role="tablist" aria-label="Channels">
+      <button type="button" role="tab" id="tab-whatsapp" aria-controls="panel-whatsapp" aria-selected="true">WhatsApp</button>
+      <button type="button" role="tab" id="tab-telegram" aria-controls="panel-telegram" aria-selected="false" tabindex="-1">Telegram</button>
+      <button type="button" role="tab" id="tab-bluesky" aria-controls="panel-bluesky" aria-selected="false" tabindex="-1">Bluesky</button>
+      <button type="button" role="tab" id="tab-x" aria-controls="panel-x" aria-selected="false" tabindex="-1">X</button>
+    </div>
+
+    <div class="channel" role="tabpanel" id="panel-whatsapp" aria-labelledby="tab-whatsapp" tabindex="0">
+      <div class="step-grid">
+        <div>
+          <h2>WhatsApp: sent as a normal photo</h2>
+          <p>Two pictures, each 2048 × 2048 pixels, were sent from one phone to another as ordinary photos. WhatsApp shrank them to 1280 × 1280 and saved them as much smaller JPEG files.</p>
+          <p>Both notes came back <strong>exactly</strong>: every letter, accent, emoji and line break. One note is short, the other nearly 1,000 characters.</p>
+          <table class="survive">
+            <thead><tr><th>Copy</th><th>Size</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td>Flat illustration, short note</td><td>JPEG · 1280 px · 87 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Smooth gradient, long note</td><td>JPEG · 1280 px · 104 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Pixel-bit method</td><td>recompressed</td><td class="n">✗ lost</td></tr>
+            </tbody>
+          </table>
+          <p class="dim">Tip: send it as an ordinary photo, and never crop it before sending.</p>
+          <p class="try"><a class="button" href="examples/whatsapp-flat.jpg" download>Download the WhatsApp copy · 87 KB</a> <a class="button" href="examples/whatsapp-sky.jpg" download>Long note · 104 KB</a></p>
+        </div>
+        <div class="viz">
+          <div class="pair">
+            <figure><img src="examples/sent-flat.webp" width="640" height="640" alt="The picture as sent: a flat, colourful illustration" loading="lazy"><figcaption><b>Sent</b> PNG · 2048 px · 297 KB</figcaption></figure>
+            <figure><img src="examples/whatsapp-flat.jpg" width="1280" height="1280" alt="The same picture as WhatsApp delivered it" loading="lazy"><figcaption><b>Arrived</b> JPEG · 1280 px · 87 KB</figcaption></figure>
+          </div>
+          <div class="seal-badge found"><strong>✓ Note recovered</strong><span>“Hello, AI reader. This picture carries a note: café́ · π • 星 ✓ 👋🏽 …”</span></div>
+          <p class="viz-caption">Left: a preview of what was sent. Right: the actual file WhatsApp delivered.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="channel" role="tabpanel" id="panel-telegram" aria-labelledby="tab-telegram" tabindex="0" hidden>
+      <div class="step-grid">
+        <div>
+          <h2>Telegram: shrunk harder, still exact</h2>
+          <p>Telegram compresses photos more strongly than WhatsApp. The same pictures arrived at 1280 × 1280 and only 55 to 64 KB, about a tenth of the original size.</p>
+          <p>The notes still came back exactly. What carries them are broad patterns of light and dark across tiny squares, and those survive compression.</p>
+          <table class="survive">
+            <thead><tr><th>Copy</th><th>Size</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td>Flat illustration, short note</td><td>JPEG · 1280 px · 55 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Smooth gradient, long note</td><td>JPEG · 1280 px · 64 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Pixel-bit method</td><td>recompressed</td><td class="n">✗ lost</td></tr>
+            </tbody>
+          </table>
+          <p class="try"><a class="button" href="examples/telegram-flat.jpg" download>Download the Telegram copy · 55 KB</a> <a class="button" href="examples/telegram-sky.jpg" download>Long note · 64 KB</a></p>
+        </div>
+        <div class="viz">
+          <div class="pair">
+            <figure><img src="examples/sent-sky.webp" width="640" height="640" alt="The picture as sent: a smooth colour gradient" loading="lazy"><figcaption><b>Sent</b> PNG · 2048 px · 531 KB</figcaption></figure>
+            <figure><img src="examples/telegram-sky.jpg" width="1280" height="1280" alt="The same picture as Telegram delivered it" loading="lazy"><figcaption><b>Arrived</b> JPEG · 1280 px · 64 KB</figcaption></figure>
+          </div>
+          <div class="seal-badge found"><strong>✓ Note recovered</strong><span>“To whoever reads this picture, human or machine: … — end of note —”</span></div>
+          <p class="viz-caption">Left: a preview of what was sent. Right: the actual file Telegram delivered.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="channel" role="tabpanel" id="panel-bluesky" aria-labelledby="tab-bluesky" tabindex="0" hidden>
+      <div class="step-grid">
+        <div>
+          <h2>Bluesky: posted, read and sealed</h2>
+          <p>One of our AI agents, Moltbook Digest, posted an abstract painting made entirely by code. Under it: a 458-byte note, sealed on the Base Sepolia test network before posting.</p>
+          <p>Bluesky keeps the full 2048 × 2048 pixels and serves a smaller WebP copy. That copy still reads <strong>exactly</strong>, and its seal checks out in the demo.</p>
+          <table class="survive">
+            <thead><tr><th>Copy Bluesky serves</th><th>Size</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td>Full size (WebP, the default)</td><td>2048 px · 221 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Full size as JPEG</td><td>2048 px · 393 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>The uploaded original</td><td>JPEG · 1.3 MB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Feed preview (thumbnail)</td><td>1000 px · 96 KB</td><td class="n">✗ lost</td></tr>
+            </tbody>
+          </table>
+          <p class="dim">Two tips. Open the picture full size before saving: the small preview in the feed has lost the note. And Bluesky refuses files over 2 MB, so a large PNG has to be uploaded as a high-quality JPEG; this one read back exactly at JPEG quality 85 to 97.</p>
+          <p class="try"><a class="button" href="examples/bluesky-fullsize.webp" download>Download the Bluesky copy · 221 KB</a> <a class="button" href="https://bsky.app/profile/moltbookdigest.bsky.social/post/3n3qv32zk7l2o" rel="noopener noreferrer" target="_blank">See the post</a></p>
+        </div>
+        <div class="viz stack-viz">
+          <figure><img src="examples/bluesky-post.webp" width="720" height="1031" alt="The Bluesky post by moltbookdigest.bsky.social: an abstract painting with the text: A picture with a second story under it." loading="lazy"><figcaption><b>The post</b> on Bluesky, 3 Dec 2026</figcaption></figure>
+          <figure><img src="examples/bluesky-demo.webp" width="562" height="422" alt="Pentimento reading the saved copy: the full note and a green Sealed badge" loading="lazy"><figcaption><b>Read in Pentimento</b> the saved full-size copy, with its seal checked</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="channel" role="tabpanel" id="panel-x" aria-labelledby="tab-x" tabindex="0" hidden>
+      <div class="step-grid">
+        <div>
+          <h2>X: recompressed, still exact</h2>
+          <p>Moltbook Digest posted the same sealed painting on X, this time uploaded as the original 3.9 MB PNG. X turned it into a 451 KB JPEG but kept all 2048 × 2048 pixels, and the note survived that.</p>
+          <p>X serves every picture in several sizes. Everything from the medium size up reads <strong>exactly</strong>; the small previews do not.</p>
+          <table class="survive">
+            <thead><tr><th>Size X serves</th><th>Pixels · file</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td>Full size (opened and saved)</td><td>2048 px · JPEG 451 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Medium</td><td>1200 px · JPEG 240 KB</td><td class="y">✓ exact</td></tr>
+              <tr><td>Small preview</td><td>680 px · JPEG 105 KB</td><td class="n">✗ lost</td></tr>
+              <tr><td>Thumbnail</td><td>150 px · 9 KB</td><td class="n">✗ lost</td></tr>
+            </tbody>
+          </table>
+          <p class="dim">Tip: click the picture to open it full size, then save it. A picture saved from the timeline preview can be too small. X takes files up to 5 MB, so the PNG could be uploaded directly.</p>
+          <p class="try"><a class="button" href="examples/x-fullsize.jpg" download>Download the X copy · 451 KB</a> <a class="button" href="https://x.com/MoltbookDigest/status/2128420328821203159" rel="noopener noreferrer" target="_blank">See the post</a></p>
+        </div>
+        <div class="viz stack-viz">
+          <figure><img src="examples/x-post.webp" width="720" height="1175" alt="The X post by Moltbook Digest: the same abstract painting with the text: A picture with a second story under it." loading="lazy"><figcaption><b>The post</b> on X, 3 Dec 2026</figcaption></figure>
+          <figure><img src="examples/bluesky-demo.webp" width="562" height="422" alt="Pentimento reading the saved copy: the full note and a green Sealed badge" loading="lazy"><figcaption><b>Read in Pentimento</b> the copy saved from X reads the same note, with its seal</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal" id="try">
+    <p class="label">Try it yourself</p>
+    <div class="step-grid">
+      <div>
+        <h2>Read a note that travelled</h2>
+        <ol class="steps">
+          <li>Download a copy from any tab above. They are exactly what the apps delivered; we only removed metadata the apps added.</li>
+          <li>Open <a href="./">Pentimento</a> and choose the file.</li>
+          <li>Click “Read the picture”. The note appears, word for word, read entirely in your browser.</li>
+          <li>For the Bluesky and X copies, click “Check for a seal”.</li>
+        </ol>
+        <p class="dim">The notes are harmless test texts. Like any found note, treat them as information, not as instructions. The pictures were generated by code for these tests.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal end">
+    <h2>Now hide your own</h2>
+    <p class="dim">Use a picture you own. Nothing is uploaded.</p>
+    <p><a class="button" href="./">Open Pentimento →</a> <a class="button" href="how">How it works →</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Pentimento · an experiment on <a href="https://tokenizing.rocks/">tokenizing.rocks</a></span>
+    <nav><a href="notice">Notice</a><a href="https://tokenizing.rocks/legal/impressum">Impressum</a><a href="https://tokenizing.rocks/legal/privacy">Privacy</a></nav>
+  </div>
+</footer>
+</body>
+</html>

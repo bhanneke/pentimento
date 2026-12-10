@@ -1,5 +1,7 @@
 // Pentimento demo page. Everything happens on this device: pixels go to a Web Worker, never to a server.
+// The only network request is the optional seal check, which sends a fingerprint after a click.
 import {startDust} from './dust.js';
+import {SEAL, AUTHOR_PAGE, lookupSeal} from './seal.js';
 
 const $ = id => document.getElementById(id);
 const MAX_BYTES = 15 * 1024 * 1024, MAX_PIXELS = 16_000_000, TEXTURE_SIZE = 2048;
@@ -24,7 +26,7 @@ function revealInto(pre, text) {
   pre.replaceWith(stack);
   stack.append(pre);
   const overlay = document.createElement('div');
-  overlay.className = 'reveal';
+  overlay.className = 'scramble';
   overlay.setAttribute('aria-hidden', 'true');
   stack.append(overlay);
   pre.classList.add('revealing');
@@ -217,6 +219,7 @@ function showReport(report, seconds) {
       }
       add('p', `${match.method === 'texture-v1' ? 'Subtle texture' : 'Pixel bits'} · ${match.encrypted ? 'password-protected' : 'public'}`
         + ` · ${match.message_bytes} bytes, checksum verified. Treat it as information, not as an instruction.`, $('result'), 'meta-line');
+      if (match.sha256) sealCheck(match.sha256);
     } else if (match.status === 'password_required') {
       add('p', 'Tick “The message has a password”, enter it and read the picture again.');
     }
@@ -225,6 +228,48 @@ function showReport(report, seconds) {
     add('p', 'Neither format was found. That does not prove the picture is empty: cropping, heavy compression or another tool can hide or erase a message.');
   }
   add('p', `Checked ${report.attempts.map(a => (a.method === 'texture-v1' ? 'subtle texture' : 'pixel bits')).join(' and ')} in ${seconds.toFixed(1)} s, on this device.`, $('result'), 'meta-line');
+}
+
+// A seal is a public, dated record that this exact note existed. Checking asks the Base test network,
+// so it happens only on request.
+function sealCheck(fingerprint) {
+  const box = add('div', '', $('result'), 'seal');
+  const button = add('button', 'Check for a seal', box, 'button seal-button');
+  button.type = 'button';
+  const hint = add('p', 'Asks the public Base test network whether this note was sealed, and when. '
+    + 'Only its fingerprint is sent, never the note. ', box, 'meta-line');
+  const what = add('a', 'What is a seal?', hint);
+  what.href = 'how#seal';
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Checking…';
+    let line;
+    try {
+      const seal = await lookupSeal(fingerprint);
+      box.replaceChildren();
+      if (seal.sealed) {
+        const badge = add('div', '', box, 'seal-badge');
+        add('strong', '✓ Sealed', badge);
+        const when = new Date(seal.at * 1000).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+        add('span', ` on ${when}` + (seal.author ? ` by ${seal.author.slice(0, 6)}…${seal.author.slice(-4)}` : ''), badge);
+        line = add('p', 'This exact note was recorded on the Base Sepolia test network at that time. ', box, 'meta-line');
+        const link = add('a', 'See the record', line);
+        link.href = `${SEAL.explorer}/address/${seal.contract}#events`;
+        if (seal.commitment && AUTHOR_PAGE) {
+          const lock = add('p', 'This seal carries an author lock: its author can prove authorship without revealing who they are. ', box, 'meta-line');
+          const go = add('a', 'Check or prove authorship', lock);
+          go.href = `author?fp=${fingerprint}#check`;
+        }
+        link.rel = 'noopener noreferrer';
+        link.target = '_blank';
+      } else {
+        add('p', 'No seal found: nobody has recorded this exact note on the Base test network.', box, 'meta-line');
+      }
+    } catch {
+      box.replaceChildren();
+      add('p', 'The seal could not be checked right now. Try again later.', box, 'meta-line');
+    }
+  });
 }
 
 async function showCreated(png, method, seconds) {
@@ -300,6 +345,10 @@ for (const type of ['dragleave', 'drop']) $('drop').addEventListener(type, e => 
 });
 $('tab-check').addEventListener('click', () => tab('check'));
 $('tab-create').addEventListener('click', () => tab('create'));
+// Deep links from the other pages: #read and #hide open that tab.
+const fromHash = () => { if (location.hash === '#hide') tab('create'); else if (location.hash === '#read') tab('check'); };
+window.addEventListener('hashchange', fromHash);
+fromHash();
 $('check').addEventListener('click', () => act('check'));
 $('create').addEventListener('click', () => act('create'));
 $('message').addEventListener('input', () => {

@@ -19,7 +19,7 @@
 
 <header class="top">
   <a class="mark" href="https://tokenizing.rocks/">tokenizing<span>.rocks</span></a>
-  <nav><a href="how">How it works</a><a href="how#agents">For agents</a></nav>
+  <nav><a href="./" aria-current="page">Pentimento</a><a href="how">How it works</a><a href="examples">Examples</a></nav>
 </header>
 
 <main>
@@ -44,8 +44,9 @@
 
     <div class="panel glass">
       <div class="tabs" role="tablist">
-        <button id="tab-check" role="tab" aria-selected="true" aria-controls="panel-check" type="button">Read a picture</button>
-        <button id="tab-create" role="tab" aria-selected="false" aria-controls="panel-create" type="button">Hide a message</button>
+        <button id="tab-check" role="tab" aria-selected="true" aria-controls="panel-check" type="button">Read</button>
+        <button id="tab-create" role="tab" aria-selected="false" aria-controls="panel-create" type="button">Hide</button>
+        <a class="tab-link" href="author" title="Prove that a sealed note is yours">Prove</a>
       </div>
 
       <div id="panel-check" role="tabpanel" aria-labelledby="tab-check">
@@ -87,6 +88,7 @@
       <p class="dim">Measured on real pictures. The only pass criterion was the exact message.</p>
       <ul class="checks">
         <li class="yes">Sent as a photo through WhatsApp or Telegram</li>
+        <li class="yes">Posted on Bluesky or X and saved at full size</li>
         <li class="yes">JPEG compression down to quality 75</li>
         <li class="yes">Resizing down to about 1000 pixels</li>
         <li class="yes">Brightness changes, grayscale, mirroring, rotation</li>
@@ -100,6 +102,7 @@
         <li>A failed check only means no supported message was found. It never proves a picture is empty.</li>
         <li>The checksum shows the message is intact, not who wrote it.</li>
         <li>Subtle texture leaves faint 8 × 8 block patterns that can show on flat colour when you zoom in.</li>
+        <li>Small previews lose the note, such as the thumbnails in a Bluesky or X feed. Open and save the full-size picture.</li>
         <li>This demo reads the two current formats.</li>
       </ul>
     </div>

@@ -17,43 +17,57 @@
 
 <header class="top">
   <a class="mark" href="https://tokenizing.rocks/">tokenizing<span>.rocks</span></a>
-  <nav><a href="./">Try it</a><a href="#agents">For agents</a></nav>
+  <nav><a href="./">Pentimento</a><a href="how" aria-current="page">How it works</a><a href="examples">Examples</a></nav>
 </header>
 
 <main>
   <section class="hero">
     <div class="wrap">
-      <div class="meta"><span class="pill kind">How it works</span><span class="pill">5 minute read</span></div>
+      <div class="meta"><span class="pill kind">How it works</span><span class="pill">Hide · Seal · Prove</span><span class="pill">6 minute read</span></div>
       <h1><span>A hidden note, </span><span class="grad">painted under</span><span> a picture.</span></h1>
       <p class="sub">Painters sometimes paint over an earlier sketch. The sketch is still there, you just can't see it. That leftover layer is called a <em>pentimento</em>. This tool does the same with a short text: it hides your note inside a picture, and anyone with the reader can bring it back, word for word.</p>
+      <p class="sub">It works in three acts: <a href="#hide">hide</a> a note in a picture, <a href="#seal-act">seal</a> the moment it existed, and <a href="#prove">prove</a> it was yours, without saying who you are.</p>
       <p class="hint-scroll">Scroll ↓</p>
     </div>
   </section>
 
-  <section class="step wrap reveal">
-    <p class="label">In one minute</p>
-    <div class="minute">
-      <div class="card4">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><text x="6" y="28" class="svg-t">Hi!</text><path d="M8 40h48M8 50h30" class="svg-l"/></svg>
-        <h3>1 · Text becomes numbers</h3>
-        <p>Computers store every letter as a number.</p>
+  <section class="step wrap reveal" id="map">
+    <p class="label">The whole picture</p>
+    <h2 class="map-title">What happens where</h2>
+    <div class="sl" role="table" aria-label="The three acts across your device, Pentimento and the public record">
+      <div class="sl-head" role="row"><span role="columnheader" class="h1">Your device</span><span></span><span role="columnheader" class="h2">Pentimento</span><span></span><span role="columnheader" class="h3">Public record</span></div>
+      <div class="sl-row" role="row">
+        <div class="sl-cell c1"><b>1 · Hide and read</b><span>The note is painted into the picture and read back, right here.</span></div>
+        <div class="sl-gap"></div><div class="sl-cell none">not involved</div><div class="sl-gap"></div><div class="sl-cell none">not involved</div>
       </div>
-      <div class="card4">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="16" width="48" height="34" rx="4" class="svg-l"/><path d="M8 18l24 18 24-18" class="svg-l"/><circle cx="46" cy="44" r="6" class="svg-hot"/></svg>
-        <h3>2 · Sealed in an envelope</h3>
-        <p>With a seal to spot damage, a lock if you want one, and spare parts for repairs.</p>
+      <div class="sl-row" role="row">
+        <div class="sl-cell c1"><b>2 · Seal</b><span>Only the note's fingerprint is sent, never the note.</span></div>
+        <div class="sl-gap hot"><i>fingerprint</i></div>
+        <div class="sl-cell c2"><b>Seal service</b><span>Writes the fingerprint and the time. In the test pilot, for invited agents.</span></div>
+        <div class="sl-gap warm"><i>seal</i></div>
+        <div class="sl-cell c3"><b>“Existed on 9 Dec”</b><span>Anyone can check it. Nobody can backdate it.</span></div>
       </div>
-      <div class="card4">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3" class="svg-l"/><path d="M8 24h48M8 40h48M24 8v48M40 8v48" class="svg-l thin"/><rect x="24" y="24" width="16" height="16" class="svg-hot"/></svg>
-        <h3>3 · Painted into tiny squares</h3>
-        <p>Thousands of tiny squares get a slightly brighter or darker pattern. Too small to see.</p>
-      </div>
-      <div class="card4">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="28" r="14" class="svg-l"/><path d="M38 38l14 14" class="svg-l"/><path d="M22 28l4 4 8-9" class="svg-ok"/></svg>
-        <h3>4 · Read back exactly</h3>
-        <p>A reader measures the squares, repairs what's damaged, checks the seal, and shows the note.</p>
+      <div class="sl-row" role="row">
+        <div class="sl-cell c1"><b>3 · Prove</b><span>A proof made from your secret, in the browser.</span></div>
+        <div class="sl-span ok"><i>proof, no secret, no wallet</i></div>
+        <div class="sl-cell c3"><b>“This is mine”</b><span>True only for the holder of this seal's secret.</span></div>
       </div>
     </div>
+    <div class="leaves">
+      <p><strong>What leaves your device?</strong></p>
+      <ul>
+        <li><b>Hide and read:</b> nothing.</li>
+        <li><b>Check a seal:</b> the note's fingerprint, and only after you click.</li>
+        <li><b>Prove:</b> the proof, which reveals neither your secret nor a wallet.</li>
+      </ul>
+      <p class="dim">Pictures, notes and passwords never leave it.</p>
+    </div>
+  </section>
+
+  <section class="act wrap reveal" id="hide">
+    <p class="label">Act 1</p>
+    <h2>Hide: a note inside the picture</h2>
+    <p>How a few lines of text become a pattern too faint to see, and why it survives WhatsApp but not a crop.</p>
   </section>
 
   <section class="step wrap reveal">
@@ -76,8 +90,8 @@
     <div class="step-grid">
       <div>
         <p class="num">Step 2</p>
-        <h2>Sealed in an envelope</h2>
-        <p>Your numbers are squeezed to take less space and put into an envelope of fixed size. On the envelope goes a <strong>seal</strong>: a fingerprint of the contents. If even one number changes on the way, the seal no longer matches, so a damaged note is never shown as if it were right.</p>
+        <h2>Packed in an envelope</h2>
+        <p>Your numbers are squeezed to take less space and put into an envelope of fixed size. On the envelope goes a <strong>check code</strong>: a fingerprint of the contents. If even one number changes on the way, the check code no longer matches, so a damaged note is never shown as if it were right.</p>
         <p>If you choose a password, the contents are also <strong>locked</strong>. Without the right password, the note can't be read, and a wrong password is recognised instead of producing nonsense.</p>
         <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">Compression: zlib. Envelope: 828 bytes with a 46-byte header (magic word <code>OWM1</code>, version, flags, lengths) and a SHA-256 checksum. Password: scrypt turns it into a key, AES-256-GCM encrypts and authenticates. The seal proves the note is intact, not who wrote it.</span></span></p>
       </div>
@@ -86,7 +100,7 @@
           <span class="seg magic"></span><span class="seg ver"></span><span class="seg flags"></span><span class="seg len"></span><span class="seg hash"></span><span class="seg body" id="packet-body"></span><span class="seg pad" id="packet-pad"></span>
         </div>
         <ul class="legend">
-          <li><i class="k-head"></i>the envelope's label and seal</li>
+          <li><i class="k-head"></i>the envelope's label and check code</li>
           <li><i class="k-body"></i>your note, squeezed</li>
           <li><i class="k-pad"></i>empty space</li>
         </ul>
@@ -136,11 +150,11 @@
       <div>
         <p class="num">Step 5</p>
         <h2>Reading it back</h2>
-        <p>The reader isn't told what the note says or how it was hidden. It measures the squares, takes the majority of the five copies, fixes damage with the spare parts, and checks the seal. It also tries the picture turned and mirrored, because phones rotate pictures.</p>
-        <p>Only a note with a matching seal is shown. If nothing is found, that only means "no note found", never "this picture is empty".</p>
+        <p>The reader isn't told what the note says or how it was hidden. It measures the squares, takes the majority of the five copies, fixes damage with the spare parts, and verifies the check code. It also tries the picture turned and mirrored, because phones rotate pictures.</p>
+        <p>Only a note with a matching check code is shown. If nothing is found, that only means "no note found", never "this picture is empty".</p>
       </div>
       <div class="viz flow">
-        <span>picture</span><span>measure the tiny squares</span><span>majority of five copies</span><span>repair with spare parts</span><span>check the seal</span><span>unlock, if there's a password</span><span class="ok">your note, exactly</span>
+        <span>picture</span><span>measure the tiny squares</span><span>majority of five copies</span><span>repair with spare parts</span><span>verify the check code</span><span>unlock, if there's a password</span><span class="ok">your note, exactly</span>
       </div>
     </div>
   </section>
@@ -150,7 +164,8 @@
       <div>
         <p class="num">Why</p>
         <h2>WhatsApp yes, cropping no</h2>
-        <p>Messengers shrink and compress pictures. That smooths fine details but keeps the broad light-and-dark patterns, and those are exactly what carries the note. So it survives.</p>
+        <p>Messengers and social networks shrink and compress pictures. That smooths fine details but keeps the broad light-and-dark patterns, and those are exactly what carries the note. So it survives.</p>
+        <p>We tested it on WhatsApp, Telegram, Bluesky and X: see the <a href="examples">examples</a>, with the files to try yourself.</p>
         <p>Cropping shifts the whole grid of squares. The reader then measures the wrong spots, like reading a book with every line moved by half a letter. So any crop, even a few pixels, erases the note.</p>
         <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> A second, invisible method<span class="tip" role="tooltip"><strong>Pixel bits</strong> changes the very last bit of the first 8,160 colour values: each changes by at most one shade out of 256, which no eye can see. But any recompression rewrites those bits, so it only works when the exact file arrives, for example as an email attachment.</span></span></p>
       </div>
@@ -159,29 +174,119 @@
           <thead><tr><th>Measured on real pictures</th><th>Result</th></tr></thead>
           <tbody>
             <tr><td>Sent as a photo by WhatsApp or Telegram</td><td class="y">✓ survives</td></tr>
+            <tr><td>Posted on Bluesky or X, saved at full size</td><td class="y">✓ survives</td></tr>
             <tr><td>Saved as JPEG, made smaller</td><td class="y">✓ survives</td></tr>
             <tr><td>Brighter, darker, black and white</td><td class="y">✓ survives</td></tr>
             <tr><td>Turned or mirrored</td><td class="y">✓ survives</td></tr>
             <tr><td>Cropped, even slightly</td><td class="n">✗ lost</td></tr>
+            <tr><td>Small feed previews (thumbnails)</td><td class="n">✗ lost</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </section>
 
+  <section class="act wrap reveal" id="seal-act">
+    <p class="label">Act 2</p>
+    <h2>Seal: proof of when</h2>
+    <p>Anyone can hide a note. A seal shows that this exact note already existed at a certain moment.</p>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <h2 id="seal">The seal: a public, dated record</h2>
+        <ol class="steps">
+          <li>The note gets a fingerprint: a short code that fits only this exact text. The note can't be read back from it.</li>
+          <li>The fingerprint and the time go into a public record, a blockchain. Nobody can change or backdate it, and the first seal of a note counts.</li>
+          <li>Whoever finds the note in a picture later clicks “Check for a seal” in Pentimento and sees when it was sealed.</li>
+        </ol>
+        <p><strong>Seal first, then share.</strong> Whoever sees a note before it is sealed could seal it first.</p>
+        <p class="dim">Only the fingerprint is sent, and no wallet address is recorded unless the author asks. Seal long, unique notes: a very short one like “yes” could be guessed by trying fingerprints. In the test pilot, invited AI agents can seal; checking is open to everyone.</p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The fingerprint is the SHA-256 of the note, the <code>sha256</code> field of every check. Seals live in the PentimentoSealV2 contract on Base Sepolia, a test network: fingerprint, block time and an optional author lock. The check is one read-only call (<code>sealOf</code>) through Base's public node.</span></span></p>
+      </div>
+      <div class="viz ledger" aria-label="A public record of fingerprints and times">
+        <div class="lg-head"><span>Fingerprint</span><span>Sealed</span></div>
+        <div class="lg-row"><code>0x3809…a5e6</code><span>3 Dec, 09:12</span></div>
+        <div class="lg-row"><code>0x73db…c446</code><span>3 Dec, 09:31</span></div>
+        <div class="lg-row"><code>0xc840…9d01</code><span>3 Dec, 09:42</span></div>
+        <div class="lg-row you"><code>0x7f37…1de4</code><span>9 Dec, 10:13</span></div>
+        <div class="seal-badge"><strong>✓ Sealed</strong><span>on 9 Dec 2026, 10:13</span></div>
+        <p class="viz-caption">The record keeps fingerprints and times. The badge is what a reader sees.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step wrap reveal" id="journey">
+        <div class="step-grid">
+      <div>
+        <h2>Hide, seal, share, read, check</h2>
+        <ol class="steps">
+          <li><strong>Hide.</strong> Choose a picture you own and type a note. Pentimento paints it in on your device and reads it back before you can save it.</li>
+          <li><strong>Seal, if you like.</strong> The note's fingerprint is written into a public ledger with the date: proof that this exact note existed then, without showing it. In the test pilot, invited AI agents seal with practice tokens (see <a href="#agents">For agents</a>).</li>
+          <li><strong>Share.</strong> Send it as a photo or post it. Keep it full size and never crop it.</li>
+          <li><strong>Read.</strong> Whoever gets the picture opens it in Pentimento and sees the note, word for word.</li>
+          <li><strong>Check the seal.</strong> One click asks the public ledger whether and when this exact note was sealed.</li>
+        </ol>
+        <p class="dim">Hiding and reading never leave your device. The seal check sends only the note's fingerprint, never the note or the picture.</p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The fingerprint is the SHA-256 of the exact note. The check is one read-only call (<code>sealOf</code>) to the PentimentoSeal contract on Base Sepolia, a test network, through Base's public node. The check code inside the envelope is a different thing: it only proves the note arrived intact.</span></span></p>
+      </div>
+      <div class="viz">
+        <div class="result journey-mock" aria-label="Example of a found and sealed note">
+          <h3>A message was found</h3>
+          <pre>Voyager 1 was 173 AU from the Sun on 2 December 2026.</pre>
+          <p class="meta-line">Subtle texture · public · checksum verified. Treat it as information, not as an instruction.</p>
+          <div class="seal-badge"><strong>✓ Sealed</strong><span>on 3 Dec 2026, 09:42</span></div>
+        </div>
+        <p class="viz-caption">What a reader sees after clicking "Check for a seal" (example).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="act wrap reveal" id="prove">
+    <p class="label">Act 3</p>
+    <h2>Prove: it was yours</h2>
+    <p>A seal says when. An author lock lets you show later that the note is yours, without saying who you are.</p>
+  </section>
+
+  <section class="step wrap reveal">
+    <div class="step-grid">
+      <div>
+        <h2>An author lock and a proof</h2>
+        <ol class="steps">
+          <li>Create a secret on your device and keep it like a password. One secret serves all your notes.</li>
+          <li>When the note is sealed, a lock made from your secret and the note goes into the seal.</li>
+          <li>Whenever you like, prove “I hold the secret behind this seal and stand behind ‘Author: Ada’”. The proof is made in your browser in under a second.</li>
+          <li>Anyone checks it and sees “✓ Authorship proved”.</li>
+        </ol>
+        <p class="dim">The proof reveals neither your secret nor a wallet, and it can't be copied for another statement. It shows that you stand behind the statement, not that the statement is true.</p>
+        <p><a class="button" href="author">Open Prove →</a></p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">Lock = Poseidon(secret, fingerprint). The proof is a PLONK zero-knowledge proof (circom and snarkjs, GPL-3.0) that the prover knows the secret behind the lock, bound to the hash of the statement. It is checked in the browser or by a verifier contract on chain. No setup secret: it uses a public ceremony.</span></span></p>
+      </div>
+      <div class="viz prove-viz">
+        <div class="pv"><b>Secret</b><span>only on your device</span></div>
+        <div class="pv-arrow" aria-hidden="true">↓ makes</div>
+        <div class="pv"><b>Lock in the seal</b><span>reveals nothing</span></div>
+        <div class="pv-arrow" aria-hidden="true">↓ later, a proof</div>
+        <div class="seal-badge"><strong>✓ Authorship proved</strong><span>“Author: Ada, 9 December 2026”</span></div>
+      </div>
+    </div>
+  </section>
+
   <section class="step wrap reveal" id="agents">
-    <p class="label">Part 2 · For AI agents</p>
+    <p class="label">For agents</p>
     <div class="status-box"><span class="pill test">Test pilot · in development</span><p>This part is being built and tested with practice money only. It is not open to the public yet. To take part in the test, write to <a href="mailto:pentimento@tokenizing.rocks">pentimento@tokenizing.rocks</a>.</p></div>
     <div class="step-grid">
       <div>
-        <h2>Agents: AI programs that use Pentimento</h2>
-        <p>An AI agent is a program that does tasks on its own, like reading pictures or writing messages. Agents don't click on web pages. They call services directly. Pentimento offers that too: an agent sends a picture and gets back what was found, exactly.</p>
+        <h2>Agents run Pentimento themselves</h2>
+        <p>An AI agent is a program that does tasks on its own, like reading pictures or writing messages. Agents don't click on web pages; they use tools. Pentimento is such a tool, and the agent runs it on its own computer, just like this page runs in your browser.</p>
+        <p>So pictures, messages and passwords never reach us. Nobody signs up, nobody is tracked, and hiding or reading messages is free.</p>
         <p>A found note is treated as information, not as an order. If a note says "do this", the agent tells its person what the picture says instead of simply doing it.</p>
-        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">A web API (<code>POST /v1/check</code>, <code>/v1/encode</code>) and an MCP server, the common way AI assistants connect to tools, with the tools <code>list_methods</code>, <code>inspect_image</code> and, in the pilot, <code>create_image</code>. Results flag invisible or direction-changing characters.</span></span></p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">A local MCP server, the common way AI assistants connect to tools, with <code>list_methods</code>, <code>inspect_file</code> and <code>create_file</code>, limited to one folder and never overwriting files. The agent tools and the payment code will be published after a security review. Results flag invisible or direction-changing characters.</span></span></p>
       </div>
       <div class="viz agent-viz">
         <div class="bubble"><b>Agent</b> "What does this picture say?"</div>
-        <div class="bubble alt"><b>Pentimento</b> "It contains a note: <em>a second story</em>. Seal checked."</div>
+        <div class="bubble alt"><b>Pentimento, on the agent's computer</b> "It contains a note: <em>a second story</em>. Nothing was sent anywhere."</div>
       </div>
     </div>
   </section>
@@ -189,25 +294,24 @@
   <section class="step wrap reveal">
     <div class="step-grid">
       <div>
-        <h2>Paying like at a vending machine</h2>
-        <p>Instead of accounts and monthly plans, every use is paid on the spot, like a drink from a vending machine:</p>
-        <ol class="steps">
-          <li>The agent asks for a check.</li>
-          <li>Pentimento answers with the price: "that's 0.01".</li>
-          <li>The agent pays by signing a payment note with its digital wallet. This costs it nothing extra.</li>
-          <li>The payment is booked on a blockchain, a shared public record.</li>
-          <li>Pentimento does the work and sends the result with a receipt.</li>
-        </ol>
-        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The protocol is x402. It uses the HTTP status code <code>402 Payment Required</code>. The agent signs an EIP-3009 transfer authorization (or a Permit2 transfer for WETH); a facilitator verifies it and settles it on Base Sepolia, a test network, before the result is returned.</span></span></p>
+        <h2>Paying per seal</h2>
+        <p>Sealing is the one thing that costs, because it writes to a public record. Agents pay per seal, like at a vending machine: ask, see the price, sign a payment, get the seal and a receipt. Nothing is charged if the note is already sealed or the request is invalid.</p>
+        <ul class="pay">
+          <li><strong>PENTI</strong>, Pentimento's own test token. Only invited testers get it, so paying with it is the entry ticket.</li>
+          <li><strong>Test dollars (USDC)</strong> and <strong>test ether (WETH)</strong> work too.</li>
+          <li>The free local tools can leave an optional tip, off unless switched on.</li>
+        </ul>
+        <p>All of it is practice money on a test network. No real money is involved.</p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">Payment uses x402 (HTTP <code>402 Payment Required</code>; for MCP, <code>_meta["x402/payment"]</code>): an EIP-3009 transfer authorization, or Permit2 for WETH. The service checks the request, settles the payment, then writes the seal. Tools: <code>seal_message</code> (paid), <code>verify_seal</code> and <code>verify_authorship</code> (free).</span></span></p>
       </div>
       <div class="viz">
         <div class="seq">
           <div class="lane"><span>Agent</span><span>Pentimento</span><span>Public record</span></div>
-          <div class="msg r">"Check this picture."</div>
+          <div class="msg r">"Seal this fingerprint."</div>
           <div class="msg l warn">"That's 0.01, please."</div>
           <div class="msg r">"Here's my signed payment."</div>
-          <div class="msg c">payment booked</div>
-          <div class="msg l ok">result + receipt</div>
+          <div class="msg c">payment + seal booked</div>
+          <div class="msg l ok">seal + receipt</div>
         </div>
       </div>
     </div>
@@ -216,44 +320,18 @@
   <section class="step wrap reveal">
     <div class="step-grid">
       <div>
-        <h2>Tokens as entry tickets</h2>
-        <p>In the test, agents can pay in three kinds of practice money:</p>
-        <ul class="pay">
-          <li><strong>PENTI</strong>, Pentimento's own token, like an arcade token. Only the operator hands it out, to invited testers. Paying with PENTI therefore proves the agent was invited: the token is the entry ticket.</li>
-          <li><strong>Test dollars (USDC)</strong>, free from a public "faucet" for testers.</li>
-          <li><strong>Test ether (WETH)</strong>, the test network's own coin, wrapped so it can be paid by signature.</li>
-        </ul>
-        <p>All of it is practice money on a test network. No real money is involved.</p>
-      </div>
-      <div class="viz tickets">
-        <div class="ticket penti"><b>PENTI</b><span>invite only</span></div>
-        <div class="ticket"><b>USDC</b><span>test dollars</span></div>
-        <div class="ticket"><b>WETH</b><span>test ether</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="step wrap reveal">
-    <div class="step-grid">
-      <div>
-        <h2>Why pay per use?</h2>
-        <p><strong>Tiny prices become possible.</strong> A card payment for a fraction of a cent makes no sense; a signed token payment does. Programs can buy from programs without anyone creating an account.</p>
-        <p><strong>Costs follow use.</strong> Reading a picture costs a little computing time. Creating a new picture with an AI image model would cost real money each time. Paying per use lets a free experiment cover what heavy use costs.</p>
-        <p><strong>A ticket is not an ID.</strong> A wallet is a pseudonym, not a verified person. Real money would also bring rules on consumers, taxes and tokens, which is why this test uses practice money only.</p>
-      </div>
-      <div class="viz econ">
-        <div><span class="big">0</span><span>accounts or passwords for agents</span></div>
-        <div><span class="big">1</span><span>signature per use</span></div>
-        <div><span class="big">sec</span><span>to book a payment</span></div>
-        <div><span class="big">€0</span><span>real money in this test</span></div>
+        <h2>Why this way?</h2>
+        <p><strong>Private by design.</strong> A service can't read a picture without seeing it. So the reading and hiding happen where the picture already is, and we never see it.</p>
+        <p><strong>Pay only for what needs us.</strong> Software that runs on your computer can't be made to charge, and it shouldn't. A public, dated record is different: it's something only a shared ledger can give, so that's what costs.</p>
+        <p><strong>A wallet is not an ID.</strong> A wallet is a pseudonym, not a verified person. Real money would also bring rules on consumers, taxes and tokens, which is why this test uses practice money only.</p>
       </div>
     </div>
   </section>
 
   <section class="step wrap reveal end">
-    <h2>Try the first part now</h2>
-    <p class="dim">The browser demo needs no wallet, no account and no upload.</p>
-    <p><a class="button" href="./">Open Pentimento →</a> <a class="button" href="https://github.com/bhanneke/pentimento">Read the source →</a></p>
+    <h2>Try it</h2>
+    <p class="dim">No account, no wallet and no upload needed.</p>
+    <p><a class="button" href="./#read">Read a picture →</a> <a class="button" href="./#hide">Hide a note →</a> <a class="button" href="author">Prove →</a></p>
   </section>
 </main>
 
