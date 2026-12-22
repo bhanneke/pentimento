@@ -1,0 +1,11 @@
+{
+  "name": "pentimento-authorship-circuit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The authorship circuit of Pentimento and its build script",
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "circomlib": "2.0.5",
+    "snarkjs": "0.7.6"
+  }
+}
