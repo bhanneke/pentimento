@@ -266,5 +266,15 @@ class AdmissionTests(unittest.TestCase):
         self.assertTrue(third_entered.is_set())
 
 
+class SealFingerprintTests(unittest.TestCase):
+    def test_encode_report_carries_the_salted_seal_fingerprint(self):
+        made, report = c.encode_image(cover(), 'yes', 'texture-v1')
+        read = c.inspect_image(made)['matches'][0]
+        self.assertEqual(report['seal_fingerprint'], read['seal_fingerprint'])
+        self.assertTrue(read['seal_salted'])
+        import hashlib
+        self.assertNotEqual(report['seal_fingerprint'], hashlib.sha256(b'yes').hexdigest())
+
+
 if __name__=='__main__':
     unittest.main()

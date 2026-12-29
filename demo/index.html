@@ -64,12 +64,13 @@
           <option value="texture-v1" selected>Subtle texture · survives sharing (recommended)</option>
           <option value="png-lsb-v1">Pixel bits · invisible, only if the exact file is sent</option>
         </select>
-        <p id="method-help" class="hint">Survived WhatsApp and Telegram in our tests. The result is a 2048 × 2048 square. Never crop it: even a few pixels erase the message.</p>
+        <p id="method-help" class="hint">Survived WhatsApp, Telegram, Bluesky and X in our tests. The result is a 2048 × 2048 square. Never crop it: even a few pixels erase the message.</p>
         <fieldset id="square" hidden>
           <legend>Your picture is not square. Subtle texture makes it square:</legend>
           <label class="toggle"><input type="radio" name="square" id="square-pad" value="pad" checked> Add soft borders, keep the whole picture</label>
           <label class="toggle"><input type="radio" name="square" id="square-crop" value="crop"> Crop to a centred square</label>
         </fieldset>
+        <label class="toggle" id="jpeg-option"><input id="also-jpeg" type="checkbox"> Also save a smaller JPEG for Bluesky (under 2 MB, checked)</label>
         <label class="toggle"><input id="create-has-password" type="checkbox"> Protect it with a password</label>
         <input id="create-password" type="password" autocomplete="new-password" maxlength="1024" placeholder="Password needed to read it" hidden>
         <p class="hint">Without a password, anyone with the decoder can read the message. Hidden is not the same as secret.</p>

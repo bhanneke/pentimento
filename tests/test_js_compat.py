@@ -117,6 +117,42 @@ class JSCompatTests(unittest.TestCase):
                 if method == 'texture-v1':  # and it survives what a messenger does
                     self.assert_exact(c.inspect_image(jpeg(made, 75, 1280), password), message, method)
 
+    def test_salted_seal_fingerprints_agree(self):
+        """Version 2 pictures: Python and JavaScript compute the same salted seal fingerprint, also after JPEG."""
+        for password in (None, 'pw-salt'):
+            with self.subTest(made_by='python', protected=bool(password)):
+                made, _ = c.encode_image(cover(), SHORT, 'texture-v1', password)
+                py = c.inspect_image(made, password)['matches'][0]
+                js = self.js_inspect(jpeg(made, 85, 1280), password)['matches'][0]
+                self.assertTrue(py['seal_salted'])
+                self.assertNotEqual(py['seal_fingerprint'], hashlib.sha256(SHORT.encode()).hexdigest())
+                self.assertEqual(js['seal_fingerprint'], py['seal_fingerprint'])
+            with self.subTest(made_by='javascript', protected=bool(password)):
+                made = self.js_encode(cover(800, 800), SHORT, 'texture-v1', password)
+                js = self.js_inspect(made, password)['matches'][0]
+                py = c.inspect_image(jpeg(made, 75, 1280), password)['matches'][0]
+                self.assertTrue(js['seal_salted'])
+                self.assertEqual(py['seal_fingerprint'], js['seal_fingerprint'])
+        a, b = (c.inspect_image(c.encode_image(cover(), 'yes', 'texture-v1')[0])['matches'][0]['seal_fingerprint'] for _ in range(2))
+        self.assertNotEqual(a, b, 'the same short note gets a different fingerprint in every picture')
+
+    def test_version_1_pictures_keep_their_fingerprint(self):
+        """Pictures made before salting (the published examples) keep fingerprint = SHA-256 of the note."""
+        examples = sorted((ROOT / 'demo' / 'examples').glob('*-*.*'))
+        checked = 0
+        for path in examples:
+            if path.name.startswith(('sent-', 'bluesky-post', 'bluesky-demo', 'x-post')):
+                continue
+            with self.subTest(path.name):
+                data = path.read_bytes()
+                py = c.inspect_image(data)['matches'][0]
+                js = self.js_inspect(data)['matches'][0]
+                self.assertFalse(py['seal_salted'])
+                self.assertEqual(py['seal_fingerprint'], hashlib.sha256(py['message'].encode()).hexdigest())
+                self.assertEqual(js['seal_fingerprint'], py['seal_fingerprint'])
+                checked += 1
+        self.assertGreaterEqual(checked, 5)
+
     def test_no_false_positives_and_hidden_characters(self):
         for data in (cover(), jpeg(cover(), 75), cover(700, 500, seed=9)):
             self.assertEqual(self.js_inspect(data)['status'], 'no_supported_message_recovered')

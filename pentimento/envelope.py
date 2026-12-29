@@ -1,4 +1,10 @@
-"""Versioned compressed payload with optional password-based authenticated encryption."""
+"""Versioned compressed payload with optional password-based authenticated encryption.
+
+Version 2 (written by default) carries a random 16-byte seal salt with the note, inside the encryption
+when there is a password. The seal fingerprint is SHA-256(b"pentimento/seal/v2\0" + salt + note), so a
+short or guessable note cannot be found from its seal; only someone with the picture can compute it.
+Version 1 pictures keep the unsalted fingerprint SHA-256(note), so their seals stay valid.
+"""
 import hashlib
 import os
 import struct
@@ -11,6 +17,8 @@ from . import reed_solomon as rs
 HEADER = struct.Struct('>4sBBII32s')
 DATA_BYTES, STREAM_BYTES, MAX_RAW = 828, 1020, 65535
 MAGIC = b'OWM1'
+SEAL_SALT_BYTES = 16
+SEAL_PREFIX = b'pentimento/seal/v2\0'
 
 
 def derive(password, salt):
@@ -20,23 +28,34 @@ def derive(password, salt):
     return Scrypt(salt=salt, length=32, n=32768, r=8, p=1).derive(encoded)
 
 
-def aad(raw_length):
-    return b'OWM1\x01\x01' + struct.pack('>I', raw_length)
+def aad(raw_length, version=1):
+    return b'OWM1' + bytes([version, 1]) + struct.pack('>I', raw_length)
 
 
-def pack(message, password=None):
+def seal_fingerprint(raw, salt=None):
+    """The fingerprint a seal records: salted for version 2, the plain SHA-256 for version 1."""
+    return hashlib.sha256(SEAL_PREFIX + salt + raw if salt else raw).hexdigest()
+
+
+def pack(message, password=None, *, version=2, seal_salt=None):
+    if version not in (1, 2):
+        raise ValueError('Unknown envelope version.')
     raw = message.encode('utf-8')
     if len(raw) > MAX_RAW:
         raise ValueError('Message exceeds 65,535 UTF-8 bytes.')
-    body = zlib.compress(raw, 9)
+    if version == 2:
+        seal_salt = seal_salt or os.urandom(SEAL_SALT_BYTES)
+        if len(seal_salt) != SEAL_SALT_BYTES:
+            raise ValueError('The seal salt must be 16 bytes.')
+    body = (seal_salt if version == 2 else b'') + zlib.compress(raw, 9)
     encrypted = password is not None
     if encrypted:
         salt, nonce = os.urandom(16), os.urandom(12)
-        body = salt + nonce + AESGCM(derive(password, salt)).encrypt(nonce, body, aad(len(raw)))
+        body = salt + nonce + AESGCM(derive(password, salt)).encrypt(nonce, body, aad(len(raw), version))
     if len(body) + HEADER.size > DATA_BYTES:
-        limit = DATA_BYTES - HEADER.size - (44 if encrypted else 0)
+        limit = DATA_BYTES - HEADER.size - (44 if encrypted else 0) - (SEAL_SALT_BYTES if version == 2 else 0)
         raise ValueError(f'Message is too large for this format; compressed text must fit {limit} bytes.')
-    frame = HEADER.pack(MAGIC, 1, int(encrypted), len(raw), len(body), hashlib.sha256(body).digest()) + body
+    frame = HEADER.pack(MAGIC, version, int(encrypted), len(raw), len(body), hashlib.sha256(body).digest()) + body
     frame = frame.ljust(DATA_BYTES, b'\0')
     blocks = [rs.encode(frame[i:i+207]) for i in range(0, DATA_BYTES, 207)]
     return bytes(v for column in zip(*blocks) for v in column)
@@ -48,13 +67,14 @@ def read_frame(stream):
     decoded = [rs.decode(stream[i::4]) for i in range(4)]
     frame = b''.join(data for data, count in decoded)
     magic, version, flags, raw_length, body_length, digest = HEADER.unpack(frame[:HEADER.size])
-    if (magic != MAGIC or version != 1 or flags not in (0, 1) or raw_length > MAX_RAW
+    if (magic != MAGIC or version not in (1, 2) or flags not in (0, 1) or raw_length > MAX_RAW
             or body_length > DATA_BYTES - HEADER.size or any(frame[HEADER.size+body_length:])):
         raise ValueError('No valid OWM1 frame.')
     body = frame[HEADER.size:HEADER.size+body_length]
-    if hashlib.sha256(body).digest() != digest or (flags == 1 and len(body) < 44):
+    minimum = (44 if flags == 1 else 0) + (SEAL_SALT_BYTES if version == 2 else 0)
+    if hashlib.sha256(body).digest() != digest or len(body) < minimum:
         raise ValueError('Frame integrity check failed.')
-    return {'body': body, 'encrypted': bool(flags), 'raw_length': raw_length,
+    return {'body': body, 'encrypted': bool(flags), 'raw_length': raw_length, 'version': version,
             'corrected_bytes_per_block': [count for data, count in decoded]}
 
 
@@ -67,10 +87,15 @@ def reveal(frame, password=None):
             return {**result, 'status': 'password_required'}
         try:
             key = derive(password, body[:16])
-            body = AESGCM(key).decrypt(body[16:28], body[28:], aad(frame['raw_length']))
+            body = AESGCM(key).decrypt(body[16:28], body[28:], aad(frame['raw_length'], frame.get('version', 1)))
         except InvalidTag:
             return {**result, 'status': 'invalid_password_or_authentication'}
         result['integrity'] = 'aes_gcm_verified'
+    seal_salt = None
+    if frame.get('version', 1) == 2:
+        if len(body) < SEAL_SALT_BYTES:
+            raise ValueError('Invalid compressed message.')
+        seal_salt, body = body[:SEAL_SALT_BYTES], body[SEAL_SALT_BYTES:]
     inflater = zlib.decompressobj()
     raw = inflater.decompress(body, frame['raw_length'] + 1)
     if (not inflater.eof or inflater.unused_data or inflater.unconsumed_tail
@@ -78,4 +103,5 @@ def reveal(frame, password=None):
         raise ValueError('Invalid compressed message.')
     return {**result, 'status': 'decoded', 'message': raw.decode('utf-8'),
             'message_bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+            'seal_fingerprint': seal_fingerprint(raw, seal_salt), 'seal_salted': seal_salt is not None,
             'content_is_untrusted_data': True}

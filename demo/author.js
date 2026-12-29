@@ -34,7 +34,7 @@ function setStatus(id, text, kind = '') {
 
 export function normalizeFingerprint(value) {
   const fp = String(value).trim().toLowerCase().replace(/^0x/, '');
-  if (!/^[0-9a-f]{64}$/.test(fp)) throw new Error('A fingerprint is 64 hexadecimal characters (the sha256 Pentimento shows).');
+  if (!/^[0-9a-f]{64}$/.test(fp)) throw new Error('A seal fingerprint is 64 hexadecimal characters, as Pentimento shows it when you hide or read the picture.');
   return fp;
 }
 
@@ -89,9 +89,7 @@ async function commitmentOf(fp) {
   return BigInt((await s.wtns.exportJson(w))[1]);
 }
 
-async function fingerprintFromInputs(textId, fpId) {
-  const text = $(textId)?.value ?? '';
-  if (text) return sha256(text);
+function fingerprintFromInput(fpId) {
   return normalizeFingerprint($(fpId).value);
 }
 
@@ -113,7 +111,7 @@ $('secret-file').addEventListener('change', async e => {
 $('make-lock').addEventListener('click', async () => {
   try {
     setStatus('lock-out', 'Computing…');
-    const fp = await fingerprintFromInputs('lock-note', 'lock-fp');
+    const fp = fingerprintFromInput('lock-fp');
     const c = await commitmentOf(fp);
     $('lock-result').hidden = false;
     $('lock-fp-out').textContent = '0x' + fp;
@@ -129,9 +127,10 @@ $('make-proof').addEventListener('click', async () => {
     const statement = $('proof-statement').value.trim();
     if (!statement) throw new Error('Write the statement you want to endorse.');
     setStatus('proof-out', 'Checking the seal…');
-    const seal = await lookupSeal(fp);
-    if (!seal.sealed) throw new Error('This note is not sealed.');
-    if (!seal.commitment) throw new Error('This seal has no author lock, so authorship cannot be proved.');
+    const found = await lookupSeal(fp);
+    if (!found.sealed) throw new Error('This note is not sealed.');
+    const seal = lockedSeal(found);
+    if (!seal) throw new Error('This seal has no author lock, so authorship cannot be proved.');
     const commitment = await commitmentOf(fp);
     if (word(commitment) !== seal.commitment) throw new Error('Your secret does not open this seal’s lock.');
     setStatus('proof-out', 'Creating the proof on this device…');
@@ -147,13 +146,19 @@ $('make-proof').addEventListener('click', async () => {
   } catch (err) { setStatus('proof-out', err.message, 'bad'); }
 });
 
+// The seal that carries an author lock: the earliest one, or a later one in the newer contract.
+function lockedSeal(found) {
+  return found.commitment ? found : found.later?.commitment ? found.later : null;
+}
+
 // 4. Check a proof
 export async function checkProof(file) {
   if (file?.type !== 'pentimento-authorship-proof' || file.version !== 1) throw new Error('This is not a Pentimento authorship proof.');
   const fp = normalizeFingerprint(file.fingerprint);
   if (typeof file.statement !== 'string' || !file.statement) throw new Error('The proof has no statement.');
-  const seal = await lookupSeal(fp);
-  if (!seal.sealed || !seal.commitment) return {ok: false, reason: 'This note has no sealed author lock.'};
+  const found = await lookupSeal(fp);
+  const seal = lockedSeal(found);
+  if (!seal) return {ok: false, reason: 'This note has no sealed author lock.'};
   const expected = [split(fp).fpHi, split(fp).fpLo, BigInt(seal.commitment), await claimOf(file.statement)].map(String);
   if (!Array.isArray(file.publicSignals) || file.publicSignals.length !== 4 || file.publicSignals.some((v, i) => v !== expected[i])) {
     return {ok: false, reason: 'The proof does not belong to this sealed note and statement.'};
@@ -161,7 +166,7 @@ export async function checkProof(file) {
   const s = await snarkjs();
   const vkey = await (await fetch('zk/verification_key.json')).json();
   return (await s.plonk.verify(vkey, expected, file.proof))
-    ? {ok: true, seal} : {ok: false, reason: 'The proof is not valid.'};
+    ? {ok: true, seal, earlier: seal === found ? null : found} : {ok: false, reason: 'The proof is not valid.'};
 }
 
 $('check-file').addEventListener('change', async e => {
@@ -174,10 +179,12 @@ $('check-file').addEventListener('change', async e => {
     if (result.ok) {
       const when = new Date(result.seal.at * 1000).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
       const badge = Object.assign(document.createElement('div'), {className: 'seal-badge'});
-      badge.append(Object.assign(document.createElement('strong'), {textContent: '✓ Authorship proved'}));
+      badge.append(Object.assign(document.createElement('strong'),
+        {textContent: result.earlier ? '✓ Proof valid, for the later seal only' : '✓ Authorship proved'}));
       badge.append(Object.assign(document.createElement('span'), {textContent: ` “${file.statement}”`}));
       out.append(badge);
-      setStatus('check-state', `The holder of the secret behind this seal (sealed ${when}) endorses this statement. The proof shows who holds the secret agrees, not that the statement is true.`, 'ok');
+      setStatus('check-state', `The holder of the secret behind this seal (sealed ${when}) endorses this statement. The proof shows who holds the secret agrees, not that the statement is true.`
+        + (result.earlier ? ` Careful: this note was already sealed on ${new Date(result.earlier.at * 1000).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'})}, before this lock existed. The proof does not show authorship of that earlier seal.` : ''), result.earlier ? 'bad' : 'ok');
     } else setStatus('check-state', result.reason, 'bad');
   } catch (err) { setStatus('check-state', err.message === 'Unexpected end of JSON input' ? 'This file is not a proof.' : err.message, 'bad'); }
   e.target.value = '';

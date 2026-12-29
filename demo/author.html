@@ -61,14 +61,12 @@
       <div>
         <p class="label">Step 2</p>
         <h2>The lock code for a note</h2>
-        <p>Enter the exact note, or its fingerprint (the sha256 Pentimento shows). The lock code goes into the seal when the note is sealed; it reveals nothing about you or your secret.</p>
+        <p>Enter the note's seal fingerprint. Pentimento shows it when you hide or read the picture. The lock code goes into the seal when the note is sealed; it reveals nothing about you or your secret.</p>
         <p class="dim"><strong>Seal first, then share.</strong> Whoever sees the note before it is sealed could seal it first, with their own lock.</p>
-        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">Lock code = Poseidon(secret, upper and lower 128 bits of the note’s SHA-256), computed with the same circuit the proof uses. AI agents in the pilot pass it as <code>commitment</code> to <code>seal_message</code>.</span></span></p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">Lock code = Poseidon(secret, upper and lower 128 bits of the seal fingerprint, a salted SHA-256 of the note), computed with the same circuit the proof uses. AI agents in the pilot pass it as <code>commitment</code> to <code>seal_message</code>.</span></span></p>
       </div>
       <div class="viz author-card">
-        <label for="lock-note">The exact note</label>
-        <textarea id="lock-note" rows="3" placeholder="The note, exactly as hidden"></textarea>
-        <label for="lock-fp">Or its fingerprint</label>
+        <label for="lock-fp">Seal fingerprint</label>
         <input type="text" id="lock-fp" class="text" spellcheck="false" autocomplete="off" placeholder="64 hexadecimal characters">
         <button type="button" class="primary" id="make-lock" disabled>Compute the lock code</button>
         <p id="lock-out" class="status"></p>

@@ -61,16 +61,17 @@ async function call(to, data, fetchImpl) {
   }
 }
 
-/** Look the fingerprint up in seal v2, then in the older v1 contract. */
+/**
+ * Look the fingerprint up in both seal contracts and return the earliest seal. Anyone can seal a public
+ * fingerprint again in the other contract, so a later seal is returned apart, as `later`: neither it nor
+ * an author lock on it says anything about the earlier seal. Fails if either contract cannot be read.
+ */
 export async function lookupSeal(fingerprint, fetchImpl = fetch) {
   const data = sealCall(fingerprint);
-  if (SEAL.v2) {
-    const seal = parseSeal(await call(SEAL.v2, data, fetchImpl), 2);
-    if (seal.sealed) return {...seal, contract: SEAL.v2};
-  }
-  if (SEAL.v1) {
-    const seal = parseSeal(await call(SEAL.v1, data, fetchImpl), 1);
-    if (seal.sealed) return {...seal, contract: SEAL.v1};
-  }
-  return {sealed: false};
+  const read = async (contract, version) => ({...parseSeal(await call(contract, data, fetchImpl), version), contract});
+  const found = (await Promise.all([SEAL.v2 && read(SEAL.v2, 2), SEAL.v1 && read(SEAL.v1, 1)]))
+    .filter(seal => seal && seal.sealed)
+    .sort((a, b) => a.at - b.at || a.version - b.version);
+  if (!found.length) return {sealed: false};
+  return found.length > 1 ? {...found[0], later: found[1]} : found[0];
 }

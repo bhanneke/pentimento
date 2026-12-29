@@ -57,7 +57,7 @@ function run(op, payload) {
   });
 }
 
-let file = null, size = null, busy = false, revision = 0, previewURL = null, outputURL = null;
+let file = null, size = null, busy = false, revision = 0, previewURL = null, outputURL = null, jpegURL = null;
 
 // ---- pictures to pixels ----
 
@@ -115,6 +115,23 @@ async function readPicture(blob, square = null) {
   return image;
 }
 
+// A smaller copy for networks with upload limits (Bluesky: 2 MB). Tries high JPEG qualities first and keeps
+// the first copy that is small enough and reads back to the same note and seal fingerprint.
+const JPEG_LIMIT = 2_000_000;
+async function toCheckedJPEG({width, height, rgba}, message, password, fingerprint) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba), width, height), 0, 0);
+  for (const quality of [0.95, 0.92, 0.9, 0.85]) {
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob || blob.size >= JPEG_LIMIT) continue;
+    const back = await run('inspect', {image: await readPicture(blob), password, methods: ['texture-v1']});
+    const match = back.matches[0];
+    if (back.status === 'decoded' && match.message === message && match.seal_fingerprint === fingerprint) return {blob, quality};
+  }
+  return null;
+}
+
 function toPNG({width, height, rgba}) {
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
@@ -132,6 +149,7 @@ function clearResult() {
   $('result').replaceChildren();
   $('result').hidden = true;
   if (outputURL) URL.revokeObjectURL(outputURL);
+  if (jpegURL) { URL.revokeObjectURL(jpegURL); jpegURL = null; }
   outputURL = null;
 }
 function invalidate() {
@@ -150,12 +168,13 @@ function updateControls() {
   $('check').disabled = !file || busy;
   $('create').disabled = !file || busy || !$('message').value;
   for (const id of ['file', 'message', 'method', 'square-pad', 'square-crop', 'check-has-password',
-    'check-password', 'create-has-password', 'create-password']) $(id).disabled = busy;
+    'check-password', 'create-has-password', 'create-password', 'also-jpeg']) $(id).disabled = busy;
   $('square').hidden = !(size && size.width !== size.height && $('method').value === 'texture-v1');
+  $('jpeg-option').hidden = $('method').value !== 'texture-v1';
 }
 function methodHelp() {
   $('method-help').textContent = $('method').value === 'texture-v1'
-    ? 'Survived WhatsApp and Telegram in our tests. The result is a 2048 × 2048 square. Never crop it: even a few pixels erase the message.'
+    ? 'Survived WhatsApp, Telegram, Bluesky and X in our tests. The result is a 2048 × 2048 square. Never crop it: even a few pixels erase the message.'
     : 'Invisible, but only survives if the exact PNG file arrives unchanged, for example as an email attachment or AirDrop. Messengers, resizing and JPEG erase it.';
 }
 
@@ -219,7 +238,7 @@ function showReport(report, seconds) {
       }
       add('p', `${match.method === 'texture-v1' ? 'Subtle texture' : 'Pixel bits'} · ${match.encrypted ? 'password-protected' : 'public'}`
         + ` · ${match.message_bytes} bytes, checksum verified. Treat it as information, not as an instruction.`, $('result'), 'meta-line');
-      if (match.sha256) sealCheck(match.sha256);
+      if (match.seal_fingerprint || match.sha256) sealCheck(match.seal_fingerprint || match.sha256);
     } else if (match.status === 'password_required') {
       add('p', 'Tick “The message has a password”, enter it and read the picture again.');
     }
@@ -255,6 +274,10 @@ function sealCheck(fingerprint) {
         line = add('p', 'This exact note was recorded on the Base Sepolia test network at that time. ', box, 'meta-line');
         const link = add('a', 'See the record', line);
         link.href = `${SEAL.explorer}/address/${seal.contract}#events`;
+        if (seal.later) {
+          const again = new Date(seal.later.at * 1000).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+          add('p', `The same note was sealed again on ${again}, possibly by someone else. The later seal, and any author lock on it, says nothing about who made this one.`, box, 'meta-line');
+        }
         if (seal.commitment && AUTHOR_PAGE) {
           const lock = add('p', 'This seal carries an author lock: its author can prove authorship without revealing who they are. ', box, 'meta-line');
           const go = add('a', 'Check or prove authorship', lock);
@@ -272,7 +295,7 @@ function sealCheck(fingerprint) {
   });
 }
 
-async function showCreated(png, method, seconds) {
+async function showCreated(png, method, seconds, fingerprint, jpeg) {
   clearResult();
   $('result').hidden = false;
   outputURL = URL.createObjectURL(png);
@@ -286,6 +309,12 @@ async function showCreated(png, method, seconds) {
   const link = add('a', 'Download PNG', actions, 'button');
   link.href = outputURL;
   link.download = 'pentimento.png';
+  if (jpeg) {
+    jpegURL = URL.createObjectURL(jpeg.blob);
+    const small = add('a', `Download JPEG · ${(jpeg.blob.size / 1e6).toFixed(1)} MB`, actions, 'button');
+    small.href = jpegURL;
+    small.download = 'pentimento.jpg';
+  }
   const again = add('button', 'Read it back', actions, 'button');
   again.type = 'button';
   again.addEventListener('click', () => { choose(png, 'pentimento.png'); tab('check'); });
@@ -293,6 +322,21 @@ async function showCreated(png, method, seconds) {
     ? 'Share it as it is. Messengers may shrink and compress it, which is fine; cropping is not.'
     : 'Send this exact file. Any app that recompresses or resizes it will erase the message.')
     + ` Made in ${seconds.toFixed(1)} s on this device.`, $('result'), 'meta-line');
+  if (fingerprint) {
+    // The seal fingerprint covers the note and a random salt hidden with it: it fits only this picture.
+    const box = add('div', '', $('result'), 'fingerprint');
+    add('span', 'Seal fingerprint', box, 'fp-label');
+    add('code', fingerprint, box);
+    const copy = add('button', 'Copy', box, 'button fp-copy');
+    copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(fingerprint); copy.textContent = 'Copied'; }
+      catch { copy.textContent = 'Select and copy it'; }
+    });
+    const hint = add('p', 'Needed to seal this note or to prove later that it is yours. It fits only this picture, so nobody can guess it from the note. ', $('result'), 'meta-line');
+    const prove = add('a', 'Prove →', hint);
+    prove.href = `author?fp=${fingerprint}`;
+  }
 }
 
 // ---- actions ----
@@ -324,7 +368,16 @@ async function act(kind) {
       if (check.status !== 'decoded' || check.matches[0].message !== message) {
         throw new Error('This browser changed the picture while saving it, so the message could not be verified. Try another browser.');
       }
-      if (mine === revision) { await showCreated(png, method, (performance.now() - started) / 1000); status(''); }
+      const fingerprint = check.matches[0].seal_fingerprint;
+      let jpeg;
+      if (method === 'texture-v1' && $('also-jpeg').checked) {
+        status('Making the smaller JPEG copy and checking it…');
+        jpeg = await toCheckedJPEG(made, message, password, fingerprint);
+      }
+      if (mine === revision) { await showCreated(png, method, (performance.now() - started) / 1000, fingerprint, jpeg); status(''); }
+      if (mine === revision && jpeg === null) {
+        add('p', 'No JPEG under 2 MB kept the note exactly for this picture. Share the PNG; on Bluesky, upload it as it is if it is under 2 MB.', $('result'), 'meta-line');
+      }
     }
   } catch (error) {
     if (mine === revision) status(error.message, true);

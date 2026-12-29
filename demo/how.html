@@ -197,13 +197,13 @@
       <div>
         <h2 id="seal">The seal: a public, dated record</h2>
         <ol class="steps">
-          <li>The note gets a fingerprint: a short code that fits only this exact text. The note can't be read back from it.</li>
+          <li>The note gets a fingerprint: a short code made from the note and a random value hidden with it in the picture. It fits only this note in this picture, and nobody can work out the note from it.</li>
           <li>The fingerprint and the time go into a public record, a blockchain. Nobody can change or backdate it, and the first seal of a note counts.</li>
           <li>Whoever finds the note in a picture later clicks “Check for a seal” in Pentimento and sees when it was sealed.</li>
         </ol>
         <p><strong>Seal first, then share.</strong> Whoever sees a note before it is sealed could seal it first.</p>
-        <p class="dim">Only the fingerprint is sent, and no wallet address is recorded unless the author asks. Seal long, unique notes: a very short one like “yes” could be guessed by trying fingerprints. In the test pilot, invited AI agents can seal; checking is open to everyone.</p>
-        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The fingerprint is the SHA-256 of the note, the <code>sha256</code> field of every check. Seals live in the PentimentoSealV2 contract on Base Sepolia, a test network: fingerprint, block time and an optional author lock. The check is one read-only call (<code>sealOf</code>) through Base's public node.</span></span></p>
+        <p class="dim">Only the fingerprint is sent, and no wallet address is recorded unless the author asks. Because of the hidden random value, even a one-word note like “yes” can't be guessed from its fingerprint. In the test pilot, invited AI agents can seal; checking is open to everyone.</p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The seal fingerprint is SHA-256 over a fixed prefix, a random 16-byte salt hidden with the note (envelope version 2) and the note itself; every check reports it as <code>seal_fingerprint</code>. Pictures made before December 2026 (version 1) use the plain SHA-256 of the note. Seals live in the PentimentoSealV2 contract on Base Sepolia, a test network: fingerprint, block time and an optional author lock. The check is one read-only call (<code>sealOf</code>) through Base's public node.</span></span></p>
       </div>
       <div class="viz ledger" aria-label="A public record of fingerprints and times">
         <div class="lg-head"><span>Fingerprint</span><span>Sealed</span></div>
@@ -229,7 +229,7 @@
           <li><strong>Check the seal.</strong> One click asks the public ledger whether and when this exact note was sealed.</li>
         </ol>
         <p class="dim">Hiding and reading never leave your device. The seal check sends only the note's fingerprint, never the note or the picture.</p>
-        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The fingerprint is the SHA-256 of the exact note. The check is one read-only call (<code>sealOf</code>) to the PentimentoSeal contract on Base Sepolia, a test network, through Base's public node. The check code inside the envelope is a different thing: it only proves the note arrived intact.</span></span></p>
+        <p class="tech-hint"><span class="info" tabindex="0"><i aria-hidden="true">i</i> Technical details<span class="tip" role="tooltip">The fingerprint is a salted SHA-256 of the note (see Act 2). The check is one read-only call (<code>sealOf</code>) to the PentimentoSeal contract on Base Sepolia, a test network, through Base's public node. The check code inside the envelope is a different thing: it only proves the note arrived intact.</span></span></p>
       </div>
       <div class="viz">
         <div class="result journey-mock" aria-label="Example of a found and sealed note">

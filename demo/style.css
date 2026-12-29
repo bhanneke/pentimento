@@ -348,3 +348,8 @@ code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, monospace; color: var(-
 /* Narrow phones: three menu entries beside the logo */
 @media (max-width: 430px) { .top .mark span { display: none; } .top nav { gap: 12px; } .top nav a { font-size: 13px; } }
 .hero .status-box { margin-top: 22px; }
+/* Seal fingerprint after hiding */
+.result .fingerprint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(4,5,10,.5)}
+.result .fingerprint .fp-label{font-size:13px;color:var(--faint)}
+.result .fingerprint code{flex:1 1 260px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere}
+.result .fingerprint .fp-copy{cursor:pointer;font:500 13px var(--font);padding:6px 12px;border-radius:999px}

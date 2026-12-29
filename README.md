@@ -67,7 +67,7 @@ After exact verification, preview and download the PNG, or use **Check this pict
 | `awt2` | No | Yes | No | Earlier subtle city/sky/field artwork format. |
 | `awk1-constellation` | No | Yes | No | Earlier position-coded light constellation format. |
 
-`texture-v1` and `png-lsb-v1` share the OWM1 payload envelope. Text must fit 782 bytes **after zlib compression**, or 738 compressed bytes with encryption. The separate uncompressed ceiling is 65,535 UTF-8 bytes. Capacity depends on the actual text; it is not a fixed character count. No wording is summarized, normalized or rewritten by the codec.
+`texture-v1` and `png-lsb-v1` share the OWM1 payload envelope. Text must fit 766 bytes **after zlib compression**, or 722 compressed bytes with encryption (envelope version 2, which also carries a 16-byte seal salt; version 1 pictures allowed 782 and 738). The separate uncompressed ceiling is 65,535 UTF-8 bytes. Capacity depends on the actual text; it is not a fixed character count. No wording is summarized, normalized or rewritten by the codec.
 
 Hidden does not mean encrypted: anyone with the decoder can read a public message. A password enables scrypt-derived AES-256-GCM encryption with fresh random salt and nonce. Public SHA-256 checks detect damaged data; they do **not** establish who authored a message. Encryption likewise does not identify an author.
 

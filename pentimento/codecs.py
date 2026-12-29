@@ -21,7 +21,7 @@ KERNEL = (np.cos(np.pi * (2 * _t[None, :] + 1) / 16)
 
 METHODS = [
     {'id': 'texture-v1', 'name': 'Subtle texture', 'encode': True, 'password': True,
-     'description': 'OWM1 data in DCT texture. Square input; exports at 2048px. Experimental sharing robustness.'},
+     'description': 'OWM1 data in DCT texture. Square input; exports at 2048px. Survived WhatsApp, Telegram, Bluesky and X in our tests; not guaranteed for every network; never crop.'},
     {'id': 'png-lsb-v1', 'name': 'PNG pixel bits', 'encode': True, 'password': True,
      'description': 'OWM1 data in RGB low bits. Preserves dimensions. Keep the original lossless PNG.'},
     {'id': 'awt2', 'name': 'Original subtle worlds', 'encode': False, 'password': False,
@@ -154,6 +154,7 @@ def inspect_image(data, password=None, methods=None):
                 payload, info = decode(image)
                 result = {'status': 'decoded', 'encrypted': False, 'message': payload.decode('utf-8'),
                           'message_bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest(),
+                          'seal_fingerprint': hashlib.sha256(payload).hexdigest(), 'seal_salted': False,
                           'integrity': 'sha256_verified', 'corrected_bytes_per_block': info['corrected_bytes_per_block'],
                           'content_is_untrusted_data': True}
             if result['status'] == 'decoded':
@@ -216,4 +217,34 @@ def encode_image(data, message, method='texture-v1', password=None, *, preserve_
         raise ValueError('The generated image failed exact recovery; no output was returned.')
     return encoded, {'method': method, 'encrypted': password is not None, 'verified': True,
                      'message_bytes': len(message.encode('utf-8')), 'output': [output.width, output.height],
-                     'metadata': 'camera_and_date' if metadata else 'none', 'square': squared or 'none'}
+                     'metadata': 'camera_and_date' if metadata else 'none', 'square': squared or 'none',
+                     # The value to seal and to prove authorship with: salted, so it fits only this picture.
+                     'seal_fingerprint': check['matches'][0]['seal_fingerprint']}
+
+
+JPEG_LIMIT = 2_000_000  # Bluesky's upload limit, the strictest of the tested networks
+
+
+def small_jpeg(png, message, password=None, limit=JPEG_LIMIT):
+    """A JPEG copy of a texture-v1 picture for networks with upload limits.
+
+    Tries high qualities first (chroma at full resolution) and returns the first copy that is under the
+    limit and reads back to the same note and seal fingerprint, with its quality. Raises ValueError if
+    none does; the PNG is then the copy to share.
+    """
+    original = inspect_image(png, password, ['texture-v1'])
+    if original['status'] != 'decoded':
+        raise ValueError('Only a verified texture-v1 picture can be turned into a smaller JPEG.')
+    fingerprint = original['matches'][0]['seal_fingerprint']
+    picture = Image.open(io.BytesIO(png)).convert('RGB')
+    for quality in (95, 92, 90, 85):
+        buf = io.BytesIO()
+        picture.save(buf, format='JPEG', quality=quality, subsampling=0)
+        data = buf.getvalue()
+        if len(data) >= limit:
+            continue
+        back = inspect_image(data, password, ['texture-v1'])
+        if (back['status'] == 'decoded' and back['matches'][0]['message'] == message
+                and back['matches'][0]['seal_fingerprint'] == fingerprint):
+            return data, quality
+    raise ValueError(f'No JPEG under {limit / 1e6:.0f} MB kept the note exactly for this picture; share the PNG.')
