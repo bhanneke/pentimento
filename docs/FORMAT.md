@@ -10,6 +10,8 @@ The carriers and encryption are separate layers. All numbers below are format co
 4. Prepend the 46-byte big-endian header `>4sBBII32s`: magic `OWM1`, version `2` (or `1` for older pictures), flags (`0` public / `1` encrypted), uncompressed length, body length, SHA-256 of body.
 5. Zero-pad to 828 bytes. Split into four 207-byte blocks; encode each as RS(255,207) using GF(256), primitive polynomial `0x11d`, generator 2 and roots alpha^0…alpha^47. Interleave the four codewords by byte column, making 1,020 bytes.
 
+**Later versions** keep steps 4 and 5 for the first five header bytes (magic and version), the block layout and the carriers. A reader that finds an intact packet with a higher version than it knows reports `made_with_newer_version` with the version number and reads nothing else.
+
 Decode reverses this process, verifies reserved zero padding and body hash, authenticates encrypted content when a password is available, then performs bounded zlib decompression and strict UTF-8 decoding. The public hash detects accidental changes, not malicious authorship or forgery. See `envelope.py` and `reed_solomon.py` for executable details.
 
 ## PNG low-bit carrier (`png-lsb-v1`)

@@ -182,10 +182,12 @@ function showReport(report) {
   const titles = {
     decoded: 'Message recovered', password_required: 'A password is needed',
     invalid_password_or_authentication: 'Password or authentication check failed',
+    made_with_newer_version: 'Made with a newer version',
     no_supported_message_recovered: 'No supported message recovered'
   };
   add('h4', titles[report.status] || report.status);
   for (const match of report.matches) {
+    if (match.status === 'made_with_newer_version') { add('p', match.hint); continue; }
     add('p', `${match.method} · ${match.encrypted ? 'password-protected' : 'public encoding'}`);
     if (match.status === 'decoded') {
       const hidden = match.hidden_characters || [];

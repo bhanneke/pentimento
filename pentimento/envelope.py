@@ -4,6 +4,9 @@ Version 2 (written by default) carries a random 16-byte seal salt with the note,
 when there is a password. The seal fingerprint is SHA-256(b"pentimento/seal/v2\0" + salt + note), so a
 short or guessable note cannot be found from its seal; only someone with the picture can compute it.
 Version 1 pictures keep the unsalted fingerprint SHA-256(note), so their seals stay valid.
+
+Later versions must keep the error correction and the first five header bytes (magic and version), so that
+an older reader can say "made with a newer version" instead of finding nothing.
 """
 import hashlib
 import os
@@ -17,6 +20,7 @@ from . import reed_solomon as rs
 HEADER = struct.Struct('>4sBBII32s')
 DATA_BYTES, STREAM_BYTES, MAX_RAW = 828, 1020, 65535
 MAGIC = b'OWM1'
+VERSIONS = (1, 2)
 SEAL_SALT_BYTES = 16
 SEAL_PREFIX = b'pentimento/seal/v2\0'
 
@@ -38,7 +42,7 @@ def seal_fingerprint(raw, salt=None):
 
 
 def pack(message, password=None, *, version=2, seal_salt=None):
-    if version not in (1, 2):
+    if version not in VERSIONS:
         raise ValueError('Unknown envelope version.')
     raw = message.encode('utf-8')
     if len(raw) > MAX_RAW:
@@ -67,7 +71,9 @@ def read_frame(stream):
     decoded = [rs.decode(stream[i::4]) for i in range(4)]
     frame = b''.join(data for data, count in decoded)
     magic, version, flags, raw_length, body_length, digest = HEADER.unpack(frame[:HEADER.size])
-    if (magic != MAGIC or version not in (1, 2) or flags not in (0, 1) or raw_length > MAX_RAW
+    if magic == MAGIC and version > VERSIONS[-1]:
+        return {'newer': True, 'version': version}  # intact, but the rest of the layout is unknown here
+    if (magic != MAGIC or version not in VERSIONS or flags not in (0, 1) or raw_length > MAX_RAW
             or body_length > DATA_BYTES - HEADER.size or any(frame[HEADER.size+body_length:])):
         raise ValueError('No valid OWM1 frame.')
     body = frame[HEADER.size:HEADER.size+body_length]
@@ -79,6 +85,9 @@ def read_frame(stream):
 
 
 def reveal(frame, password=None):
+    if frame.get('newer'):
+        return {'status': 'made_with_newer_version', 'format_version': frame['version'],
+                'hint': 'This picture holds a note in a newer format. Update Pentimento to read it.'}
     result = {'encrypted': frame['encrypted'], 'integrity': 'sha256_verified',
               'corrected_bytes_per_block': frame['corrected_bytes_per_block']}
     body = frame['body']

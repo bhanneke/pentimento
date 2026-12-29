@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 from fastapi.testclient import TestClient
 from mcp import Client
-from pentimento import codecs as c, envelope as e, service
+from pentimento import codecs as c, envelope as e, reed_solomon as rs, service
 from pentimento.api import app
 from pentimento.mcp_server import create_mcp
 
@@ -21,6 +21,18 @@ def cover(width=320, height=320):
     a += rng.normal(0, 4, a.shape)
     buf = io.BytesIO()
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(buf, format='PNG')
+    return buf.getvalue()
+
+
+def from_later_version(method='texture-v1', version=3):
+    """A picture as a later Pentimento might make it: same carrier and header start, unknown contents."""
+    stream = e.pack('unreadable here')
+    frame = b''.join(rs.decode(stream[i::4])[0] for i in range(4))
+    frame = frame[:4] + bytes([version, 7]) + bytes(range(1, 256)) * 3 + bytes(57)
+    blocks = [rs.encode(frame[i:i+207]) for i in range(0, e.DATA_BYTES, 207)]
+    stream = bytes(v for column in zip(*blocks) for v in column)
+    buf = io.BytesIO()
+    (c.texture_encode if method == 'texture-v1' else c.lsb_encode)(c.load_image(cover()), stream).save(buf, format='PNG')
     return buf.getvalue()
 
 
@@ -274,6 +286,28 @@ class SealFingerprintTests(unittest.TestCase):
         self.assertTrue(read['seal_salted'])
         import hashlib
         self.assertNotEqual(report['seal_fingerprint'], hashlib.sha256(b'yes').hexdigest())
+
+
+class LaterVersionTests(unittest.TestCase):
+    def test_a_later_version_is_named_instead_of_no_message_found(self):
+        for method in ('texture-v1', 'png-lsb-v1'):
+            with self.subTest(method):
+                picture = from_later_version(method)
+                report = c.inspect_image(picture, 'any password')
+                self.assertEqual(report['status'], 'made_with_newer_version')
+                self.assertEqual([(m['method'], m['format_version']) for m in report['matches']], [(method, 3)])
+                self.assertNotIn('message', report['matches'][0])
+                self.assertIn('Update Pentimento', report['matches'][0]['hint'])
+        small = io.BytesIO()
+        Image.open(io.BytesIO(from_later_version())).resize((1280, 1280), Image.Resampling.LANCZOS).save(small, format='JPEG', quality=80)
+        self.assertEqual(c.inspect_image(small.getvalue())['status'], 'made_with_newer_version')
+
+    def test_version_0_is_still_no_message(self):
+        self.assertEqual(c.inspect_image(from_later_version('png-lsb-v1', 0))['status'], 'no_supported_message_recovered')
+
+
+if __name__=='__main__':
+    unittest.main()
 
 
 if __name__=='__main__':

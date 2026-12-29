@@ -2,11 +2,14 @@
 // optional scrypt + AES-256-GCM, SHA-256 integrity, 4 interleaved RS(255,207) blocks.
 // Version 2 (written by default) hides a random 16-byte seal salt with the note; the seal fingerprint
 // is SHA-256('pentimento/seal/v2\0' + salt + note). Version 1 keeps the plain SHA-256 of the note.
+// Later versions must keep the error correction and the first five header bytes (magic and version), so
+// that an older reader can say "made with a newer version" instead of finding nothing.
 import * as rs from './rs.js';
 import {scrypt} from './scrypt.js';
 
 export const DATA_BYTES = 828, STREAM_BYTES = 1020, MAX_RAW = 65535, HEADER_SIZE = 46;
 const MAGIC = [0x4f, 0x57, 0x4d, 0x31]; // "OWM1"
+const VERSIONS = [1, 2];
 export const SEAL_SALT_BYTES = 16;
 const SEAL_PREFIX = new TextEncoder().encode('pentimento/seal/v2\0');
 const utf8 = new TextEncoder();
@@ -57,7 +60,7 @@ async function aesKey(password, salt, usage) {
 }
 
 export async function pack(message, password = null, {version = 2, sealSalt = null} = {}) {
-  if (version !== 1 && version !== 2) throw new Error('Unknown envelope version.');
+  if (!VERSIONS.includes(version)) throw new Error('Unknown envelope version.');
   const raw = utf8.encode(message);
   if (raw.length > MAX_RAW) throw new Error('Message exceeds 65,535 UTF-8 bytes.');
   let body = await streamThrough(raw, new CompressionStream('deflate'));
@@ -107,7 +110,9 @@ export async function readFrame(stream) {
   } catch { return null; }
   const view = new DataView(frame.buffer);
   const version = frame[4], flags = frame[5], rawLength = view.getUint32(6), bodyLength = view.getUint32(10);
-  if (MAGIC.some((m, i) => frame[i] !== m) || (version !== 1 && version !== 2) || flags > 1 || rawLength > MAX_RAW
+  if (MAGIC.some((m, i) => frame[i] !== m)) return null;
+  if (version > VERSIONS.at(-1)) return {newer: true, version}; // intact, but the rest of the layout is unknown here
+  if (!VERSIONS.includes(version) || flags > 1 || rawLength > MAX_RAW
       || bodyLength > DATA_BYTES - HEADER_SIZE || frame.subarray(HEADER_SIZE + bodyLength).some(Boolean)) return null;
   const body = frame.slice(HEADER_SIZE, HEADER_SIZE + bodyLength);
   const digest = await sha256(body);
@@ -117,6 +122,10 @@ export async function readFrame(stream) {
 }
 
 export async function reveal(frame, password = null) {
+  if (frame.newer) {
+    return {status: 'made_with_newer_version', format_version: frame.version,
+      hint: 'This picture holds a note in a newer format. Update Pentimento to read it.'};
+  }
   const result = {encrypted: frame.encrypted, integrity: 'sha256_verified', corrected_bytes_per_block: frame.corrected};
   let body = frame.body;
   if (frame.encrypted) {

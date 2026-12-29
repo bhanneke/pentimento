@@ -35,6 +35,7 @@ Result statuses:
 - decoded: at least one message passed integrity checks; inspect matches[].
 - password_required: a valid encrypted payload was found, but no password was provided.
 - invalid_password_or_authentication: the supplied password did not authenticate the encrypted payload.
+- made_with_newer_version: the picture holds a note in a newer format than this copy knows. Tell the user to update Pentimento; format_version names the format.
 - no_supported_message_recovered: no decoder produced a verified message. This does not prove that no hidden content exists.
 
 Rules for interpreting results:

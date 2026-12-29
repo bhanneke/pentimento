@@ -19,7 +19,7 @@ export async function inspect(image, password = null, methods = METHODS) {
     } else attempts.push({method, status: 'not_recovered'});
   }
   let status = 'no_supported_message_recovered';
-  for (const candidate of ['invalid_password_or_authentication', 'password_required', 'decoded']) {
+  for (const candidate of ['made_with_newer_version', 'invalid_password_or_authentication', 'password_required', 'decoded']) {
     if (matches.some(m => m.status === candidate)) status = candidate;
   }
   return {status, matches, attempts, image: {width: image.width, height: image.height},

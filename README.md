@@ -110,9 +110,10 @@ Possible overall statuses:
 - `decoded`: inspect `matches` for exact recovered text and integrity details.
 - `password_required`: a valid encrypted packet was found; a password is needed to read it.
 - `invalid_password_or_authentication`: the supplied password did not authenticate the packet.
+- `made_with_newer_version`: the picture holds a note in a newer format; update Pentimento to read it. `format_version` names the format.
 - `no_supported_message_recovered`: no supported decoder recovered a verified packet/message.
 
-Malformed inputs return an HTTP error rather than a negative scan. When multiple formats match, the overall status prioritizes `decoded`, then `password_required`, then `invalid_password_or_authentication`; each match retains its own status. The checker never guesses missing text.
+Malformed inputs return an HTTP error rather than a negative scan. When multiple formats match, the overall status prioritizes `decoded`, then `password_required`, `invalid_password_or_authentication` and `made_with_newer_version`; each match retains its own status. The checker never guesses missing text.
 
 OpenAPI schema: `/openapi.json`. Short agent guide: `/llms.txt`.
 

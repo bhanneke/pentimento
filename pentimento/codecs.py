@@ -165,7 +165,7 @@ def inspect_image(data, password=None, methods=None):
         except (ValueError, UnicodeError, zlib.error, np.linalg.LinAlgError):
             attempts.append({'method': method, 'status': 'not_recovered'})
     status = 'no_supported_message_recovered'
-    for candidate in ('invalid_password_or_authentication', 'password_required', 'decoded'):
+    for candidate in ('made_with_newer_version', 'invalid_password_or_authentication', 'password_required', 'decoded'):
         if any(x['status'] == candidate for x in matches):
             status = candidate
     return {'status': status, 'matches': matches, 'attempts': attempts,

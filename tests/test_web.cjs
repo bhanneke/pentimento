@@ -80,6 +80,15 @@ test('Recovered text is displayed verbatim as data', async()=>{
   assert.equal(output.children.length,0);
   assert(!h.get('result').children.some(node=>node.className==='warning'));
 });
+test('A picture from a newer version asks for an update', async()=>{
+  const h=appHarness();
+  h.context.report={status:'made_with_newer_version',matches:[{method:'texture-v1',status:'made_with_newer_version',format_version:3,
+    hint:'Update Pentimento to read it.'}],attempts:[{method:'texture-v1',status:'made_with_newer_version'}]};
+  h.evaluate('showReport(report)');
+  const texts=h.get('result').children.map(node=>node.textContent);
+  assert.equal(texts[0],'Made with a newer version'); assert(texts.includes('Update Pentimento to read it.'));
+  assert(!texts.some(text=>/public encoding/.test(text)));
+});
 test('Hidden characters are warned about and made visible without changing the message', async()=>{
   const h=appHarness();
   const message='pay ‮evil‬ now​\n';

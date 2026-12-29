@@ -136,6 +136,16 @@ class JSCompatTests(unittest.TestCase):
         a, b = (c.inspect_image(c.encode_image(cover(), 'yes', 'texture-v1')[0])['matches'][0]['seal_fingerprint'] for _ in range(2))
         self.assertNotEqual(a, b, 'the same short note gets a different fingerprint in every picture')
 
+    def test_a_later_version_is_named_in_javascript_too(self):
+        from test_roundtrip import from_later_version
+        for method in ('texture-v1', 'png-lsb-v1'):
+            with self.subTest(method):
+                picture = from_later_version(method)
+                js, py = self.js_inspect(picture, 'any password'), c.inspect_image(picture, 'any password')
+                self.assertEqual(js['status'], 'made_with_newer_version')
+                self.assertEqual(js['matches'], py['matches'])
+        self.assertEqual(self.js_inspect(from_later_version('png-lsb-v1', 0))['status'], 'no_supported_message_recovered')
+
     def test_version_1_pictures_keep_their_fingerprint(self):
         """Pictures made before salting (the published examples) keep fingerprint = SHA-256 of the note."""
         examples = sorted((ROOT / 'demo' / 'examples').glob('*-*.*'))

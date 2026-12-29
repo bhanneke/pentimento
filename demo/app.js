@@ -211,6 +211,7 @@ function tab(name) {
 const TITLES = {
   decoded: 'A message was found', password_required: 'A protected message was found',
   invalid_password_or_authentication: 'The password did not open the message',
+  made_with_newer_version: 'Made with a newer version',
   no_supported_message_recovered: 'No message found',
 };
 
@@ -241,6 +242,8 @@ function showReport(report, seconds) {
       if (match.seal_fingerprint || match.sha256) sealCheck(match.seal_fingerprint || match.sha256);
     } else if (match.status === 'password_required') {
       add('p', 'Tick “The message has a password”, enter it and read the picture again.');
+    } else if (match.status === 'made_with_newer_version') {
+      add('p', 'This picture holds a note in a newer format than this page knows. Reload the page and read the picture again.');
     }
   }
   if (report.status === 'no_supported_message_recovered') {
